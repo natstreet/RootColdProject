@@ -1,0 +1,59 @@
+cff-version: 1.2.0
+message: If you use this code, please cite it and the associated article, and the processed data deposit it reads.
+type: software
+version: "3.1"
+title: "Analysis code for: A comparative transcriptomic resource for the root cold response of boreal trees across the angiosperm–gymnosperm divide"
+authors:
+  - given-names: "Tuuli"
+    family-names: "Aro"
+    orcid: "https://orcid.org/0000-0003-4725-0974"
+  - given-names: "Elena M"
+    family-names: "van Zalen"
+    orcid: "https://orcid.org/0000-0003-1621-3222"
+  - given-names: "Alexander"
+    family-names: "Vergara"
+    orcid: "https://orcid.org/0000-0001-6535-9282"
+  - given-names: "Camilla"
+    family-names: "Canovi"
+    orcid: "https://orcid.org/0009-0006-2612-4548"
+  - given-names: "Vikash"
+    family-names: "Kumar"
+    orcid: "https://orcid.org/0000-0003-1670-3491"
+  - given-names: "Jamie"
+    family-names: "McCann"
+    orcid: "https://orcid.org/0009-0006-4327-4919"
+  - given-names: "Ellen Dimmen"
+    family-names: "Chapple"
+    orcid: "https://orcid.org/0009-0007-9175-2329"
+  - given-names: "Jason"
+    family-names: "Hill"
+    orcid: "https://orcid.org/0000-0002-0151-8931"
+  - given-names: "Torgeir R."
+    family-names: "Hvidsten"
+    orcid: "https://orcid.org/0000-0001-6097-2539"
+  - given-names: "Vaughan"
+    family-names: "Hurry"
+    orcid: "https://orcid.org/0000-0001-5151-5184"
+  - given-names: "Nathaniel R."
+    family-names: "Street"
+    orcid: "https://orcid.org/0000-0001-6031-005X"
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.21628010
+    description: This code (concept DOI, resolves to the latest version)
+  - type: doi
+    value: 10.17044/scilifelab.32747586
+    description: The processed data deposit the code reads (version 6)
+license: MIT
+repository-code: https://github.com/natstreet/RootColdProject
+keywords:
+  - cold stress
+  - roots
+  - co-expression network
+  - comparative transcriptomics
+  - conifer
+  - Picea abies
+  - Pinus sylvestris
+  - Populus tremula
+  - Betula pendula
+  - Arabidopsis thaliana

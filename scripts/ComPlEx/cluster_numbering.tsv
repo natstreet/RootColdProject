@@ -1,0 +1,5 @@
+manuscript_cluster	analysis_cluster	identity_go	role	decision
+1	2	GO:0006412	translation	numbered top to bottom in Fig. 4
+2	3	GO:0010345	suberin_chitin	numbered top to bottom in Fig. 4
+3	4	GO:0051301	cell_division	numbered top to bottom in Fig. 4
+4	1	GO:0090627	epidermal_root_hair	numbered top to bottom in Fig. 4; named for GO:0090627

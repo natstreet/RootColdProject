@@ -1,0 +1,7 @@
+motif	iupac	role	source
+DRE_CRT	RCCGAC	CBF/DREB1 binding site (primary for the CBF check)	consensus panel of cold-related promoter motifs
+ABRE	ACGTGKC	ABA-responsive element	same
+EE	AAAATATCT	evening element	same
+CBS	AAGATATTT	CCA1-binding site	same
+Gbox	CACGTG	G-box	same
+LTRE	CCGAAA	low-temperature-responsive element	same

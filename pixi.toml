@@ -1,0 +1,63 @@
+[workspace]
+name = "RootColdProject"
+description = "Analysis code for Aro et al.: the root cold response of boreal trees and Arabidopsis"
+channels = ["conda-forge", "bioconda"]
+platforms = ["osx-arm64", "linux-64"]
+
+[tasks]
+# AnnotationDbi 1.74.0, GO.db 3.23.1 (GO release 2026-01-23) and topGO 2.64.0 from Bioconductor, md5-checked;
+# conda carries only older GO releases
+install-go = "Rscript scripts/setup/install_go_packages.R"
+# run every producer of the figures, tables and quoted values; the deposit's data/ must be unpacked first (REPRODUCE.md)
+reproduce = { cmd = "bash scripts/reproduce_figures_tables.sh .", depends-on = ["install-go"] }
+
+[dependencies]
+r-base = "4.5.*"
+python = ">=3.10"
+hmmer = "*"
+bioconductor-deseq2 = "*"
+bioconductor-edger = "*"
+bioconductor-graph = "*"
+bioconductor-biobase = "*"
+bioconductor-biocgenerics = "*"
+r-sparsem = "*"
+r-lattice = "*"
+r-dbi = "*"
+r-rsqlite = "*"
+bioconductor-iranges = "*"
+bioconductor-s4vectors = "*"
+bioconductor-keggrest = "*"
+bioconductor-tximport = "*"
+bioconductor-biocparallel = "*"
+"r-data.table" = "*"
+r-dplyr = "*"
+r-tidyr = "*"
+r-tibble = "*"
+r-readr = "*"
+r-stringr = "*"
+r-tidyverse = "*"
+r-readxl = "*"
+r-writexl = "*"
+r-ggplot2 = "*"
+r-cowplot = "*"
+r-patchwork = "*"
+r-ggplotify = "*"
+r-ggrepel = "*"
+r-scales = "*"
+r-rcolorbrewer = "*"
+r-pheatmap = "*"
+r-gplots = "*"
+r-upsetr = "*"
+r-venndiagram = "*"
+"r-futile.logger" = "*"
+r-png = "*"
+r-magick = "*"
+r-matrixstats = "*"
+r-matrix = "*"
+r-igraph = "*"
+r-arrow = "*"
+r-jsonlite = "*"
+r-curl = "*"
+r-here = "*"
+r-gdata = "*"
+r-dt = "*"

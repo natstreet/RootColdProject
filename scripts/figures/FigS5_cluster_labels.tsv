@@ -1,0 +1,4 @@
+cluster	go_id	note
+3	GO:0051301	cell-division cluster, as Fig5_cluster_labels.tsv
+1	GO:0006412	translation cluster, as Fig5_cluster_labels.tsv
+4	GO:0090627	cluster 4 named for epidermal and root-hair differentiation (label text in cluster_labels_approved.tsv)
