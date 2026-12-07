@@ -16,6 +16,10 @@
 #   figures/Fig2_perTimepoint_lfc0.csv  the plotted counts (species, timepoint, up, down); the deposit's
 #                                       data/figure_source_values/ copy
 #
+# All six panels share one y-axis, from 0 to the tallest stacked bar x 1.18 rounded up to the next 1,000. The up and down
+# counts are printed above each bar (upper line up, lower line down), because on the shared axis the smallest bars are
+# too short to read.
+#
 # Usage:  Rscript scripts/figures/make_Fig2.R
 
 suppressMessages(library(ggplot2))
@@ -58,9 +62,24 @@ d$Direction <- factor(d$Direction, levels = c("Up", "Down"))
 # tag panels (A)-(F)
 levels(d$species) <- paste0("(", letters[seq_along(levels(d$species))], ") ", levels(d$species))
 
+# count labels: one row per bar, placed above the stacked bar
+lab <- data.frame(species = factor(levels(d$species)[as.integer(factor(paste(w$species), levels = names(sp)))],
+                                   levels = levels(d$species)),
+                  tp = factor(w$tp, levels = tps), total = w$Count.Up + w$Count.Down,
+                  up = trimws(format(w$Count.Up, big.mark = ",")), down = trimws(format(w$Count.Down, big.mark = ",")))
+stopifnot(nrow(lab) == length(sp) * length(tps), sum(lab$total) == sum(d$Count))
+ymax <- ceiling(max(lab$total) * 1.18 / 1000) * 1000   # headroom for the two label lines above the tallest bar
+gap <- ymax * 0.012; line <- ymax * 0.055
+
 p <- ggplot(d, aes(tp, Count, fill = Direction)) +
   geom_col(width = 0.8) +
-  facet_wrap(~species, scales = "free_y", ncol = 3) +
+  geom_text(data = lab, aes(tp, total + gap + line, label = up), inherit.aes = FALSE,
+            vjust = 0, size = 4.6, colour = "#C03000") +
+  geom_text(data = lab, aes(tp, total + gap, label = down), inherit.aes = FALSE,
+            vjust = 0, size = 4.6, colour = "#0077A8") +
+  facet_wrap(~species, scales = "fixed", ncol = 3) +
+  scale_y_continuous(limits = c(0, ymax), expand = expansion(mult = c(0, 0.01)),
+                     labels = function(b) format(b, big.mark = ",", scientific = FALSE, trim = TRUE)) +
   scale_fill_manual(values = c(Up = "#C03000", Down = "#00B0F0")) +
   labs(x = "Timepoint", y = "Number of DEGs") +
   theme_bw(base_size = 16) +
