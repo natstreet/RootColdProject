@@ -1,30 +1,28 @@
 #!/bin/bash
 #SBATCH -J motifs
 #SBATCH -p main
-#SBATCH --exclude=R2D2,pando,kalkyl
 #SBATCH -c 8
 #SBATCH --mem=48G
 #SBATCH -t 08:00:00
 #SBATCH -o logs/motifs_%j.out
-# Promoter motif track, run on micro:
-# promoter windows (1 and 2 kb upstream of the ATG) for the genes of motif_pairs.R, sequences and covariates, then FIMO
-# (JASPAR 2024 CORE plants non-redundant, p < 1e-4, both strands, 0-order background from each promoter set).
+# Promoter sequences, run as a Slurm job (set WORK_DIR and REFERENCE_DIR to your folders):
+# promoter windows (1 and 2 kb upstream of the ATG) for the genes of motif_pairs.R, with their sequences and
+# sequence covariates (length, GC content, share of repeats).
 # Genome and annotation per genotype are listed below; the work folder holds scripts/, inputs/ and a pixi environment.
 ulimit -c 0
 set -euo pipefail
-W=/mnt/ada/projects/spruce/nstreet/motifs_20261008
+W=${WORK_DIR:?set WORK_DIR to the work folder}
 cd $W; mkdir -p logs tmp out
 export PIXI_HOME=$W/.pixi_home PIXI_CACHE_DIR=$W/.pixi_cache
 if [ ! -x $W/pixi ]; then curl -fsSL https://github.com/prefix-dev/pixi/releases/latest/download/pixi-x86_64-unknown-linux-musl.tar.gz | tar xz -C $W; fi
 $W/pixi install
 P="$W/pixi run"
-$P samtools --version | head -1; $P fimo --version; $P Rscript -e 'cat(R.version.string, "\n")'
-R=/mnt/reference
+$P samtools --version | head -1; $P Rscript -e 'cat(R.version.string, "\n")'
+R=${REFERENCE_DIR:?set REFERENCE_DIR to the folder with the genomes and annotations}
 T="/usr/bin/time -f %e_s_%M_kB"
-MEME=inputs/JASPAR2024_CORE_plants_non-redundant_pfms_meme.txt
 
 # Arabidopsis transposable elements (Araport11) as the repeat intervals. Birch FASTA is gzip, not bgzip, and the spruce
-# .fa.gz on micro does not match its .gzi (samtools: "Invalid BGZF header at offset 292948"): both are recompressed here.
+# .fa.gz does not match its .gzi (samtools: "Invalid BGZF header at offset 292948"): both are recompressed here.
 gzip -dc $R/Arabidopsis-thaliana/ARAPORT11/gff3/Araport11_GFF3_genes_transposons.201606.gff.gz \
   | awk -F'\t' '$3=="transposable_element" || $3=="transposon_fragment"' > tmp/col0_TE.gff
 [ -s tmp/birch.fa.fai ] || { gzip -dc $R/Betula-pendula/v1.4/fasta/genome.fa.gz > tmp/birch.fa; $P samtools faidx tmp/birch.fa; }
@@ -52,15 +50,5 @@ while IFS=$'\t' read -r g gff fa pfx rep hard; do
   done
 done < tmp/genomes.tsv
 
-# FIMO, one run per genotype and window, 8 at a time
-for g in col0 aspen birch spruce pine; do for win in 1000 2000; do echo "$g $win"; done; done > tmp/fimo_runs.txt
-fimo_one() {
-  g=$1; win=$2; P="$3"; MEME=$4
-  $P fasta-get-markov -m 0 out/${g}_$win.fa out/${g}_$win.bg >/dev/null
-  $P fimo --thresh 1e-4 --text --skip-matched-sequence --bfile out/${g}_$win.bg $MEME out/${g}_$win.fa 2> logs/fimo_${g}_$win.err | gzip > tmp/fimo_${g}_$win.tsv.gz
-  $P python3 scripts/fimo_summary.py tmp/fimo_${g}_$win.tsv.gz out/hits_${g}_$win.tsv.gz
-}
-export -f fimo_one
-$T xargs -P 8 -L 1 bash -c 'fimo_one $0 $1 "'"$P"'" '"$MEME" < tmp/fimo_runs.txt
 (cd out && sha256sum * > ../SHA256SUMS_out.txt)
 echo done

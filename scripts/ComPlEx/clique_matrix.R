@@ -62,5 +62,5 @@ family_matrix <- function(core = "data/ComPlEx/cliques/conserved_genes_COMPLETE_
   M
 }
 
-# rows clustered on Euclidean distance with Ward.D2, as in the original analysis (E. van Zalen)
+# rows clustered on Euclidean distance with Ward.D2
 clique_tree <- function(M) hclust(dist(M, method = "euclidean"), method = "ward.D2")

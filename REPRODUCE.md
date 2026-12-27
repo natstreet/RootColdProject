@@ -29,13 +29,13 @@ the processed data deposited on SciLifeLab figshare (doi:10.17044/scilifelab.327
 3. **STRING.** Fig. S4b and the cluster-coherence values need two files of STRING v12 for *A. thaliana*
    (https://string-db.org): `3702.protein.links.detailed.v12.0.txt.gz` and `3702.protein.aliases.v12.0.txt.gz`.
    Put them in the repository root.
-4. **Run.** `pixi run reproduce` (or `bash scripts/reproduce_figures_tables.sh .`) runs every producer in order. Figures
+4. **Run.** `pixi run reproduce` (or `bash scripts/reproduce_figures_tables.sh .`) runs every script in order. Figures
    and their value files are written to the repository root, supplementary tables to `tables/`, other outputs to
    `results/`, and each step's console output to `logs/`. The values quoted in the text are collected, each with its
    source file, in `results/manuscript_values.tsv` by `scripts/analysis/manuscript_values.R`. On a laptop (Apple M-series, 48 GB memory) the run takes
    about 6 minutes.
 
-Any single producer can also be run from the repository root once its inputs exist, for example
+Any single script can also be run from the repository root once its inputs exist, for example
 `Rscript scripts/figures/make_Fig2.R`.
 
 ## Inputs held in this repository
@@ -49,9 +49,10 @@ These small inputs are in neither the deposit nor a public database in this form
 | `data/pseudo_family_null/` | the unrelated-partner null of Fig. S4a | `scripts/validation/pseudo_families.R`, `pseudo_family_complex.R` (15 runs on an HPC cluster) and `pseudo_family_summary.R` |
 | `data/external_gene_sets/` | the published *A. thaliana* cold gene sets (gene identifiers and direction), and the CRT/DRE motif counts of Zhao et al. (2016, Table S3) | `scripts/validation/external_gene_sets.R` from the supplementary tables of Jia et al. (2016, doi:10.1111/nph.14088), Zhao et al. (2016, doi:10.1104/pp.16.00533) and Calixto et al. (2018, doi:10.1105/tpc.18.00177) |
 | `data/companion_a2/` | the companion-conifer tests behind Fig. S5 | `scripts/companion/a2_tissue_stress_specificity.R` on the DESeq2 objects of van Zalen et al. (2026, doi:10.64898/2026.08.03.742458) |
+| `data/clique_map/` | the drought response of the spruce and pine genes on the clique map | `scripts/clique_map/drought_calls.R` on the DESeq2 objects and DEG lists of van Zalen et al. (2026, doi:10.17044/scilifelab.32593647) |
 | `data/hr_family_domains/` | Pfam domains of the conifer-only hypersensitive-response families | `scripts/analysis/hr_family_domains.R` (hmmscan against Pfam-A, on the Norway spruce and Scots pine proteomes) |
 
-By default the run uses the neighbourhoods as committed and copies the last three folders into `results/`. To rerun them
+By default the run uses the neighbourhoods as committed and copies `data/external_gene_sets/`, `data/companion_a2/` and `data/hr_family_domains/` into `results/`. To rerun them
 from their raw inputs, set before the run: `CORE_NEIGHBOURHOODS=run`,
 `EXTERNAL_TABLES=<folder with the five supplementary tables as downloaded>`, `COMPANION_DDS=<folder with the companion
 DESeq2 objects dds_{SCR,SCN,SDR,SDN,PCR,PCN,PDR,PDN}.rda>` (a cluster job: 12 DESeq2 refits), and
@@ -69,18 +70,18 @@ DESeq2 objects dds_{SCR,SCN,SDR,SDN,PCR,PCN,PDR,PDN}.rda>` (a cluster job: 12 DE
 - **GO enrichment:** topGO, classic Fisher's exact test, biological process, Benjamini–Hochberg adjustment,
   padj < 0.05 (Tables S1, S2 and S3).
 
-## Producers of the figures, tables and quoted values
+## Scripts of the figures, tables and quoted values
 
 Inputs are under `data/` unless a path says otherwise.
 
-| Output | Producer | Inputs |
+| Output | Script | Inputs |
 |---|---|---|
 | Genotype colours (every figure) | `scripts/figures/genotype_colours.R` | none; writes `scripts/figures/genotype_colours.json` |
 | Per-gene DE results and DEG lists | `scripts/DE/differential_expression.R` | `dds/dds_*.rda`; writes `DE/de_results.tsv` and `DE/<genotype>/` |
 | Fig. 1 | `scripts/figures/make_Fig1.R` | `expression/med_expression/`, `open/gene_orthogroup_map.tsv` (through `scripts/DE/og_map.R`), `annotation/`, `DEGs/`; panel values in `results/Figure1_panel_values.tsv` |
 | Fig. 2 | `scripts/figures/make_Fig2.R` | `DEGs/per_timepoint_DEG_lists/`, `DEGs/log2FoldChange_*.RData` |
 | Fig. 3 | `scripts/figures/make_Fig3.R` | `ComPlEx/co_expressologs.RData`, the Table S2 output; values in `results/Figure3_venn_regions.tsv` and `results/Figure3b_values.tsv` |
-| Fig. 4 | `scripts/figures/make_Fig4.R`, with `scripts/figures/fig4_captions_family_level.R` (block captions from Table S3) and `scripts/analysis/paralogue_agreement.R` | `ComPlEx/cliques/`, `expression/med_expression/`, `scripts/figures/cluster_labels_approved.tsv` |
+| Fig. 4 | `scripts/figures/make_Fig4.R`, with `scripts/figures/fig4_captions_family_level.R` (block captions from Table S3) and `scripts/analysis/paralogue_agreement.R` | `ComPlEx/cliques/`, `expression/med_expression/`, `scripts/figures/cluster_labels.tsv` |
 | Fig. 5 | `scripts/figures/make_Fig5.R`, after `scripts/analysis/cluster_profiles.R` | `open/` (first argument of `cluster_profiles.R`), `DE/de_results.tsv`, `ComPlEx/cliques/`, Table S3, `scripts/figures/Fig5_cluster_labels.tsv`; values in `results/Figure5_values.tsv` |
 | Fig. 6 | `scripts/figures/make_Fig6.R` (cliques from `scripts/analysis/tf_cliques.R`) | `ComPlEx/cliques/`, `expression/`, `DEGs/`, `results/orthogroup_size_rule.tsv`, `results/orthology_class.tsv`, `results/core_stability_label.tsv` |
 | Fig. S1 (worked example OG0005042) | `scripts/figures/make_FigS1.R`, `scripts/analysis/worked_example_table.R` | `ComPlEx/cliques/`, `ComPlEx/orthologs-col0-*.RData`, `DE/de_results.tsv`, `expression/`, `annotation/`; neighbourhoods from `scripts/ComPlEx/core_neighbourhoods.R` and `scripts/analysis/core_module_directions.R` |
@@ -109,7 +110,7 @@ Inputs are under `data/` unless a path says otherwise.
 
 Run on their own (not by the driver):
 
-| Output | Producer | Inputs |
+| Output | Script | Inputs |
 |---|---|---|
 | Complete cliques per core orthogroup (Methods) | `scripts/analysis/complete_cliques_per_orthogroup.R` | `ComPlEx/cliques/`; `results/complete_cliques_per_orthogroup.tsv`, `results/complete_cliques_summary.tsv` |
 | Col-0 DEGs that are also Ost-0 DEGs | `scripts/validation/ecotype_deg_overlap.R` | `DEGs/`; `results/ecotype_deg_overlap.tsv` |
@@ -120,12 +121,12 @@ Run on their own (not by the driver):
 
 ## How the deposited objects were made
 
-The producers above start from the deposit. The scripts below made the deposited objects and are needed only to
+The scripts above start from the deposit. The scripts below made the deposited objects and are needed only to
 rebuild them. Several ran on an HPC cluster with Slurm; their job scripts (`RunR.sh`, `submit_ComPlEx_cold.sh`,
-`loo_run_task.sh`, `motif_job_micro.sh`, `rerun_windows_job.sh`) carry cluster-specific paths and a placeholder
-account to adapt.
+`loo_run_task.sh`, `motif_job.sh`, `rerun_windows_job.sh`) need your own cluster account and folders
+(`WORK_DIR` and `REFERENCE_DIR` for the motif jobs).
 
-| Deposited object | Producer |
+| Deposited object | Script |
 |---|---|
 | `dds/`, `expression/<genotype>_root_cold_stress_expression.txt` | `scripts/expression/build_expression_inputs.R` (with `scripts/expression/sample_names.R`; Scots pine object: `scripts/expression/pine_dds_from_quant.R`); network inputs `scripts/ComPlEx/Network_Generation_setup.R` |
 | `quantification/` gene tables | `scripts/deposit/quantification_tables.py` |
@@ -146,3 +147,34 @@ Order for the core: `ones_and_zeros.R` and `complete_cliques.R`; `size_rule.R`; 
 `results/` holds outputs of a run on version 6 of the deposit, for checking a run and for outputs that need inputs
 outside the deposit (`results/sample_ena_runs.tsv`, `results/sequencing_depth.tsv`: network access to ENA). A run
 rewrites them.
+
+## The clique map
+
+The interactive clique map is built in five steps, after `pixi run reproduce` (step 3 reads `DE/de_results.tsv`). RComPlEx is not in
+`pixi.toml`; the first command installs version 0.7.1 from GitLab into a library of its own.
+
+```
+pixi run Rscript scripts/clique_map/install_rcomplex.R rcomplex_library
+pixi run Rscript scripts/clique_map/01_convert_to_rcomplex.R . results/clique_map
+pixi run Rscript scripts/clique_map/02_find_cliques.R results/clique_map rcomplex_library 8
+pixi run Rscript scripts/clique_map/03_clique_network.R . results/clique_map rcomplex_library
+pixi run Rscript scripts/clique_map/04_module_go.R . results/clique_map
+pixi run Rscript scripts/clique_map/05_build_page.R . results/clique_map results/clique_map/page rcomplex_library
+```
+
+| Step | Script | Output in `results/clique_map/` |
+|---|---|---|
+| 1 | `scripts/clique_map/01_convert_to_rcomplex.R` | the 15 comparison tables of the deposit in the form RComPlEx reads (`run.rds`, 1.4 GB) |
+| 2 | `scripts/clique_map/02_find_cliques.R` | the cliques of each orthogroup (`cliques.rds`); the last argument is the number of cores |
+| 3 | `scripts/clique_map/03_clique_network.R` | the links and modules (`network.rds`, `network_nodes.tsv`) |
+| 4 | `scripts/clique_map/04_module_go.R` | the GO terms of each module (`module_go/`; `module_go_tested.tsv` gives the number of families tested) |
+| 5 | `scripts/clique_map/05_build_page.R` | the page (`page/clique_map.html`), which opens in a browser without a server; `page/map_genes.json`, the genes on the map |
+
+The labels, links and definitions shown on the page are in `scripts/clique_map/map_config.json`. Step 3 uses a fixed random seed for the modules; step 4 repeats them with 20 other seeds.
+
+The drought calls that step 5 reads are held in this repository. To make them again, after step 3, with the DESeq2 objects and DEG lists of van Zalen et al.
+(2026, doi:10.17044/scilifelab.32593647):
+
+```
+pixi run Rscript scripts/clique_map/drought_calls.R <folder with dds_*.rda> <folder with DE_all_*_01_2L2FC.RData>
+```

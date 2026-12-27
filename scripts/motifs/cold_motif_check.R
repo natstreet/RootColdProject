@@ -1,10 +1,10 @@
 #!/usr/bin/env Rscript
 # cold_motif_check.R — are CBF binding sites (DRE/CRT) and the other cold-panel motifs over-represented in the promoters of
-# the conserved core, against each genotype's expressed genes? (Aim: firm up whether the core is CBF-driven in the
-# conifers.) Descriptive enrichment, criteria fixed before the run:
-#   promoters    1 kb upstream of the ATG (promoter_windows.R, extract_promoters.py on micro); genes without an annotated start
+# the conserved core, against each genotype's expressed genes?
+# Descriptive enrichment:
+#   promoters    1 kb upstream of the ATG (promoter_windows.R, extract_promoters.py); genes without an annotated start
 #                codon excluded; both strands scanned for the IUPAC consensus (cold_panel_motifs.tsv)
-#   foreground   the conserved core's representative member in that genotype (133 orthogroups)
+#   foreground   the conserved core's representative member in that genotype
 #   background   the other expressed genes of the genotype (ComPlEx filters) with a promoter
 #   test         per genotype x motif: Fisher's exact test on presence (at least one site); odds ratio with 95% CI; BH over
 #                genotypes x motifs. Enriched if q < 0.05 and OR > 1. A null is read through the CI's upper bound.

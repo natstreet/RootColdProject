@@ -5,7 +5,7 @@
 # median log2 fold change, the equivalent fold, and how many orthogroups rise, fall and change at least two-fold. Each
 # orthogroup counts once: its value is the median log2 fold change over that genotype's clique genes (every gene in
 # any of its complete cliques, as for the Fig. 4 rows); n_genes is the number of clique genes behind the cluster value.
-# (An earlier version used the one representative member per genotype.) Also lists cluster 2's members with their Arabidopsis annotation, which is the basis for naming the
+# Also lists cluster 2's members with their Arabidopsis annotation, which is the basis for naming the
 # member classes in the text.
 #
 # Inputs (repository root): data/ComPlEx/cliques/conserved_genes_COMPLETE_{filtered,wider}.RDS and clique_HMcluster_list.rda

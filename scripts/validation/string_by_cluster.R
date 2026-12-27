@@ -10,8 +10,8 @@
 #   3. the within-cluster pairs of every cluster, with Arabidopsis gene symbols
 #
 # Run from a directory holding data/ (the deposit plus this repository's data/), core_clusters.tsv (from
-# make_core_clusters.R) and the two STRING files; manuscript cluster numbers are read from MAP in
-# scripts/GO/make_TableS3.R.
+# make_core_clusters.R) and the two STRING files; manuscript cluster numbers are read from
+# data/ComPlEx/cliques/manuscript_cluster_map.tsv.
 # Outputs: string_by_cluster.tsv (tests 1 and 2), string_within_cluster_pairs.tsv (3)
 # Usage:   Rscript scripts/validation/string_by_cluster.R
 

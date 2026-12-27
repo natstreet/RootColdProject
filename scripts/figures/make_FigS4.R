@@ -8,7 +8,7 @@
 #       Arabidopsis genes against the label-permuted null.
 #
 # This step only plots. The null distributions and observed values are produced by:
-#   panel (a): scripts/validation/pseudo_families.R, pseudo_family_complex.R (micro; 100 replicates x 15 comparisons) and
+#   panel (a): scripts/validation/pseudo_families.R, pseudo_family_complex.R (on a cluster; 100 replicates x 15 comparisons) and
 #              pseudo_family_summary.R -> data/pseudo_family_null/per_replicate.tsv, null_summary.tsv
 #   panel (b): scripts/validation/make_core_clusters.R, then string_external_validation.R -> string_null.csv,
 #              string_obs.txt   (needs the STRING v12 A. thaliana download)

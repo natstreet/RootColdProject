@@ -5,8 +5,8 @@
 #   (a) whether a complete clique of the orthogroup has the same locus as its Col-0 and Ost-0 member
 #   (b) if so, the MeanCliqueSum difference between the best such clique and the representative, and its rank (percentile)
 #       among all pairwise MeanCliqueSum differences between the orthogroup's complete cliques ("near-equivalence" scale)
-#   category  representative choice ((a) yes) | candidate genuine switch ((a) no; reviewed for quantification artefact by
-#             paralogue_switching_artefact.R: CDS identity >= 95% -> possible quantification artefact)
+#   category  representative choice ((a) yes) | candidate genuine switch ((a) no; two loci with nearly identical coding
+#             sequences can also differ through read assignment)
 # For every case: whether the representative's Col-0/Ost-0 locus pair is a col0-ost0 co-expressolog (Max.p.val < 0.1), and
 #   the two loci's mean expression in each accession.
 # Inputs (working tree): data/ComPlEx/cliques/conserved_genes_COMPLETE_{filtered,wider}.RDS, data/ComPlEx/PairwiseComparisons/

@@ -4,7 +4,6 @@
 # Counted from two sources that must agree: DE/de_results.tsv (column deg) and the per-timepoint lists
 # data/DEGs/per_timepoint_DEG_lists/aspen/DEGs_pt_C_vs_<tp>_p0.05_lfc0.txt. Also reported, labelled as such: genes with
 # adjusted P < 0.05 against a two-fold null (data/DEGs/padj_pt.RData), a different test that is not the study's call.
-# (An earlier version reported the two-fold-null count as the study's call; 3,141 at 3 d instead of 8,815.)
 # Inputs (working tree): DE/de_results.tsv, data/DEGs/per_timepoint_DEG_lists/aspen/, data/DEGs/padj_pt.RData.
 # Output: results/aspen_timepoint_degs.tsv
 # Usage (working tree): Rscript scripts/analysis/aspen_timepoint_degs.R

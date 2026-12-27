@@ -1,6 +1,6 @@
 # cluster_roles.R — manuscript cluster number of each core cluster's role, from scripts/ComPlEx/cluster_numbering.tsv, checked
 # against data/ComPlEx/cliques/manuscript_cluster_map.tsv (written from the same file by manuscript_cluster_map.R --numbering).
-# Producers that test or report a particular cluster (a2 cell division vs translation, a1, cluster_profiles, manuscript_values) ask for
+# Scripts that test or report a particular cluster (a2 cell division vs translation, a1, cluster_profiles, manuscript_values) ask for
 # it by role, so a renumbering changes their output names but never which cluster they test.
 cluster_numbering <- function(file = "scripts/ComPlEx/cluster_numbering.tsv", map = "data/ComPlEx/cliques/manuscript_cluster_map.tsv") {
   nb <- utils::read.delim(file, stringsAsFactors = FALSE, colClasses = c(manuscript_cluster = "integer", analysis_cluster = "integer"))

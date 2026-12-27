@@ -4,16 +4,16 @@
 # its complete cliques) of the per-gene z-scored MEDIAN expression over the cold time course (Control, 6h, 24h, 3d, 10d);
 # family_matrix() in clique_matrix.R. A black triangle after a species block marks a cell whose clique genes differ in
 # their DE direction (results/paralogue_agreement.tsv from scripts/analysis/paralogue_agreement.R). Rows are clustered (Euclidean distance, Ward.D2)
-# and cut into four clusters, as in the original analysis (E. van Zalen). The figure shows one block per
+# and cut into four clusters. The figure shows one block per
 # manuscript cluster, joined by one dendrogram; colours are capped at |z| = 1.5, and the colour key carries a one-line
 # title saying so. The dendrogram's branches are rotated (rotate_hclust, scripts/figures/dendrogram_order.R) so
 # that the blocks read Cluster 1, 2, 3, 4 from the top, as the clusters are numbered; rotation changes only the
 # drawing order, not the clustering, and the script stops if the blocks do not read 1, 2, 3, 4.
 #
 # Each block is captioned with GO terms listed by ID per manuscript cluster in a caption table (default
-# scripts/figures/Fig4_captions.tsv; fig4_caption_candidates.R proposes terms). Term names are read from the
+# scripts/figures/Fig4_captions.tsv; the run uses the table of fig4_captions_family_level.R). Term names are read from the
 # Table S3 output, and the script stops unless each term is significant in that cluster, so run
-# scripts/GO/make_TableS3.R first.
+# scripts/GO/tableS3_arabidopsis.R first.
 #
 # Inputs:
 #   data/ComPlEx/cliques/conserved_genes_COMPLETE_filtered.RDS  the core cliques, one gene per species
@@ -81,7 +81,7 @@ go_label <- if (no_caps) rep("", length(blk_cl)) else sapply(blk_cl, function(mc
   if (length(miss)) stop("caption table: not significant in Table S3 for cluster ", mc, ": ", paste(miss, collapse = ", "))
   nm <- hit$Term[match(ids, hit$GO.ID)]
   nm <- paste0(toupper(substr(nm, 1, 1)), substring(nm, 2))
-  if ("label" %in% names(cap)) { lb <- cap$label[cap$cluster == mc]; nm <- ifelse(is.na(lb) | lb == "", nm, lb) }   # approved names
+  if ("label" %in% names(cap)) { lb <- cap$label[cap$cluster == mc]; nm <- ifelse(is.na(lb) | lb == "", nm, lb) }   # chosen names
   paste(nm, collapse = "\n") })
 tag <- paste("Cluster", blk_cl)
 
@@ -119,8 +119,8 @@ y_cap <- c((1 - topm + y_top[1]) / 2, y_bot[-NB] - hG / 2)
 y_tp <- y_bot[NB] - hT / 2; y_sp <- y_bot[NB] - hT - hS / 2
 
 ## one dendrogram across the blocks: leaf position -> canvas y, gaps built in
-## the matrix sits inside each block's gtable between fixed top and bottom margins (pheatmap: 5 bigpts each); earlier, leaves and
-## triangles were spaced over the whole block height, so they drifted by up to about one row at the block ends
+## the matrix sits inside each block's gtable between fixed top and bottom margins (pheatmap: 5 bigpts each), so leaves and
+## triangles are spaced over the matrix, not over the whole block height
 habs <- sapply(seq_along(gb[[1]]$heights), function(k) convertHeight(gb[[1]]$heights[[k]], "in", valueOnly = TRUE))
 mt <- sum(habs[seq_len(L$t[mi] - 1)]) / CH; mb <- sum(habs[-seq_len(L$b[mi])]) / CH                 # canvas fractions
 yj <- unlist(lapply(seq_len(NB), function(b) (y_top[b] - mt) - (seq_len(nb[b]) - 0.5) / nb[b] * (bh[b] - mt - mb)))

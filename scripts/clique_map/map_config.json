@@ -1,0 +1,21 @@
+{"title": "Cross-species clique network of the root cold response",
+ "study": "aro-root-cold", "tools_base": "https://excompare.plantgenie.se",
+ "data_doi": "10.17044/scilifelab.32747586", "code_doi": "10.5281/zenodo.21628010",
+ "experiments": {"col0": "arath-araport11-201606-cold-roots-col0", "ost0": "arath-araport11-201606-cold-roots-ost0", "aspen": "potra-v2.2-cold-roots",
+                 "birch": "betpe-v1.4-cold-roots", "spruce": "picab-v2.0-cold-roots", "pine": "pinsy-v1.0-cold-roots"},
+ "labels": {"col0": "Col-0", "ost0": "Ost-0", "aspen": "Aspen", "birch": "Birch", "spruce": "Spruce", "pine": "Pine"},
+ "go": {
+  "annotations": {"col0": "Arabidopsis (Col-0) annotation", "spruce": "Norway spruce annotation"},
+  "note": "Each gene family counts once per module. The comparison is with all annotated families on the map. At most five terms are shown. \u2020, not significant when families of similar size are compared. Spruce terms were transferred from other species by sequence similarity.",
+  "about": "Open a module to see its GO terms (biological process), for Arabidopsis and for Norway spruce. The test asks which terms are more common among the module's gene families than among all annotated families on the map (%s with the Arabidopsis and %s with the spruce annotation; one-sided Fisher's exact test, adjusted P below 0.05). A term is shown when it also passes in at least 80%% of 20 repeats with other random seeds. In some modules only a small part of the families could be tested, so read the terms together with that number. The terms are a guide to the map, not a result of the article."},
+ "drought": {
+  "datasets": {"spruce": {"root": "SDR", "needle": "SDN"}, "pine": {"root": "PDR", "needle": "PDN"}},
+  "stages": [{"key": "FC60", "name": "60%", "title": "60% field capacity"}, {"key": "FC40", "name": "40%", "title": "40% field capacity"}, {"key": "FC30", "name": "30%", "title": "30% field capacity"}, {"key": "FC30_7d", "name": "30%, 7 d", "title": "30% field capacity for 7 days"},
+             {"key": "Collapsed", "name": "coll.", "title": "collapse"}, {"key": "C2d", "name": "after", "title": "after collapse: 3 days in spruce, 2 days in pine"}, {"key": "Rehydrated", "name": "rehyd.", "title": "rehydrated"}],
+  "note": "coll., collapse; after, 3 days (spruce) or 2 days (pine) after collapse; rehyd., rehydrated."},
+ "class_note": "The numbers of angiosperm-specific and conifer-specific cliques cannot be compared: one needs four linked genotypes, the other two.",
+ "class_text": {
+  "conserved": "Genes of both groups are co-expressologs: complete when all 15 pairs of the six genotypes are linked, partial when at least 11 of the 15 pairs are linked (each gene to at least three others, and at least half of the pairs between the two groups), or when one genotype is absent and every remaining pair is linked.",
+  "differentiated": "A full clique within the angiosperms and a full clique within the conifers, in the same orthogroup, with at most one link between them.",
+  "angiosperm.specific": "A full clique of Col-0, Ost-0, aspen and birch, with at most one link to its best-matching genes in the conifers (one gene per genotype). Scattered links to other gene copies can remain.",
+  "conifer.specific": "Linked genes of spruce and pine, with at most one link to their best-matching genes in the angiosperms (one gene per genotype). Scattered links to other gene copies can remain."}}

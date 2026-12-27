@@ -1,7 +1,7 @@
 # og_map.R — gene -> orthogroup map per genotype for og_summary.R and make_Fig1.R.
 #   OG_MAP unset or "open": data/open/gene_orthogroup_map.tsv (the deposited map of Orthogroups_20240613, the table the Methods name).
-#   OG_MAP = "gene2OG": data/ComPlEx/gene2OG/gene2OG_<genotype>.rda (carried over from the original analysis; it holds whole orthogroups
-#     only, a subset whose rule is not documented; kept for comparison).
+#   OG_MAP = "gene2OG": data/ComPlEx/gene2OG/gene2OG_<genotype>.rda (whole orthogroups only, a subset
+#     of the deposited map).
 # Rows whose orthogroup is not an OrthoFinder ID (OG + digits) or whose gene is empty are dropped, and the result is checked, so no
 # placeholder orthogroup ("No orthogroup", NA, "") is ever counted.
 # og_map(s) returns data.frame(OrthoGroup, <s> = gene), one row per gene.

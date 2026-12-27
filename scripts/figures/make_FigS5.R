@@ -10,11 +10,11 @@ args <- commandArgs(trailingOnly = TRUE); inp <- if (length(args) > 0) args[1] e
 lab <- fread("scripts/figures/FigS5_cluster_labels.tsv"); t3 <- fread("tables/TableS3_cliqueClusterGO_classic.tsv")
 lab[, term := vapply(seq_len(.N), function(i) { h <- t3[`Cluster (manuscript)` == cluster[i] & GO.ID == go_id[i], unique(Term)]
   if (length(h) != 1) stop("GO term ", go_id[i], " is not enriched for cluster ", cluster[i], " in Table S3"); h }, "")]
-source("scripts/figures/cluster_labels.R")                                       # approved names
+source("scripts/figures/cluster_labels.R")                                       # chosen names
 clab <- sprintf("%s (Cluster %d)", mapply(label_for, lab$cluster, lab$go_id, lab$term), lab$cluster)
 d <- fread(inp)
 lv <- list("5C" = paste0("5C_", c("6h","24h","3d","10d")), "-5C" = paste0("neg5C_", c("6h","24h","3d","10d")))
-lab_cold <- c("6 h","24 h","3 d","10 d"); lab_dr <- c("60%","40%","30%","30%, 7 d","Collapse","Collapse, 2 d")
+lab_cold <- c("6 h","24 h","3 d","10 d"); lab_dr <- c("60%","40%","30%","30%, 7 d","Collapse","After collapse")
 d[, step := mapply(function(t, l) if (t == "drought") match(l, c("60%","40%","30%","30%7d","Collapse","C2d","FC60","FC40","FC30","FC30d7","Collapsed","Collapsed2d")) %% 6 else match(l, lv[[t]]), trt, level)]
 d[trt == "drought" & step == 0, step := 6]
 stopifnot(!anyNA(d$step), nrow(d) == 2 * 2 * (4 + 4 + 6))
@@ -26,7 +26,7 @@ m <- melt(d, id.vars = c("sp","tissue","trt","level","step"), measure.vars = mc,
 m[, cl := factor(cl, mc, clab)]
 m[, trt := factor(trt, c("5C","-5C","drought"), c("5*degree*C", "-5*degree*C", "Drought"))]   # parsed by label_parsed
 m[, row := factor(paste(ifelse(sp == "spruce", "Norway spruce", "Scots pine"), tissue), c("Norway spruce root","Norway spruce needle","Scots pine root","Scots pine needle"))]
-labs_all <- c("C", "6 h", "24 h", "3 d", "10 d", "60%", "40%", "30%", "30%, 7 d", "Collapse", "Collapse, 2 d")
+labs_all <- c("C", "6 h", "24 h", "3 d", "10 d", "60%", "40%", "30%", "30%, 7 d", "Collapse", "After collapse")
 m[, xl := factor(ifelse(step == 0, "C", ifelse(trt == "Drought", lab_dr[pmax(step, 1)], lab_cold[pmax(step, 1)])), levels = labs_all)]
 p <- ggplot(m, aes(xl, lfc, colour = cl, shape = cl, group = cl)) +
   geom_hline(yintercept = 0, colour = "grey60", linewidth = 0.3) + geom_line(linewidth = 0.6) + geom_point(size = 1.3) +

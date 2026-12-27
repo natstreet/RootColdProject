@@ -14,7 +14,7 @@
 #   data/expression/<species>_root_cold_stress_expression.txt  per-sample VST
 #   data/DEGs/DEGs_<species>.RData                         per-species DEG sets (for the stars)
 #   results/orthogroup_size_rule.tsv (scripts/ComPlEx/size_rule.R): each panel's label carries its orthogroup's number of genes
-#   passing the expression filter (previously the unfiltered count of orthogroup_size_flag.tsv)
+#   passing the expression filter
 #   results/orthology_class.tsv (scripts/analysis/orthology_class.R): and its orthology class
 #   results/core_stability_label.tsv (scripts/analysis/core_stability_label.R): and its sample-stability label
 # Output: Figure6.pdf, Figure6.png
@@ -54,7 +54,7 @@ if (!all(TFC$OrthoGroup %in% OCL$OrthoGroup)) stop("a transcription-factor cliqu
 STB <- read.delim("results/core_stability_label.tsv")
 if (!all(TFC$OrthoGroup %in% STB$OrthoGroup)) stop("a transcription-factor clique has no stability label")
 # Panel titles: gene symbols italic, locus identifiers roman. The data keep the plain label; the
-# strips are drawn from a plotmath version of it (bold, as before).
+# strips are drawn from a plotmath version of it (bold).
 sym_expr <- function(s) paste(vapply(strsplit(s, "/", fixed = TRUE)[[1]], function(x)
   sprintf(if (grepl("^AT[1-5CM]G[0-9]{5}$", x)) 'bold("%s")' else 'bolditalic("%s")', x), ""), collapse = '*bold("/")*')
 rows <- list(); stars <- list(); STRIP <- character(0)

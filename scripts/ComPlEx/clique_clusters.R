@@ -8,7 +8,7 @@
 #         data/expression/med_expression/<sp>_med.txt.gz
 # Output: data/ComPlEx/cliques/clique_HMcluster_list.rda (object clique_cluster_order: ID = cliqueID, Cluster), or
 #         the path given as the first argument.
-# Read by: make_Fig4.R, make_TableS3.R
+# Read by: make_Fig4.R, tableS3_arabidopsis.R
 # Usage:  Rscript scripts/ComPlEx/clique_clusters.R [output.rda]
 suppressPackageStartupMessages(library(dplyr))
 args <- commandArgs(trailingOnly = TRUE)

@@ -108,7 +108,7 @@ for (i in seq_len(nrow(NB))) { h <- F1[GO.ID == NB$identity_go[i]]
     stop("cluster ", NB$manuscript_cluster[i], " (", NB$role[i], "): identity term ", NB$identity_go[i], " is not significant there, or is ",
          "more significant in another cluster; the numbering (cluster_numbering.tsv) no longer matches the clusters") }
 cat("cluster identity check: each of", nrow(NB), "clusters has its identity term significant, lowest padj in that cluster\n")
-source("scripts/figures/cluster_labels.R"); APL <- approved_labels()             # approved cluster names, for the legend
+source("scripts/figures/cluster_labels.R"); APL <- chosen_labels()             # chosen cluster names, for the legend
 stopifnot(all(vapply(seq_len(nrow(APL)), function(i) FS[`Cluster (manuscript)` == APL$cluster[i] & GO.ID == APL$go_id[i], .N] == 1, TRUE)))
 GS[, Species := "Col0"]; FS[, Species := "Col0"]                                 # readers filter on cluster and GO ID
 fwrite(GS, file.path(OUT, "TableS3_gene_level.tsv"), sep = "\t"); fwrite(FS, file.path(OUT, "TableS3_family_level.tsv"), sep = "\t")

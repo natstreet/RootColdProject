@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 # manuscript_values.R — the value list for the manuscript's sample-stability and validation statements,
-# each read at run time from a producer output; nothing is typed in. One row per value: name, value, source (file and filter).
-# Inputs (working tree, written by the driver's producers): results/core_stability_label.tsv, results/loo_stability/loo_gate.tsv,
+# each read at run time from the output of a script; nothing is typed in. One row per value: name, value, source (file and filter).
+# Inputs (working tree, written by the run): results/core_stability_label.tsv, results/loo_stability/loo_unmodified_runs.tsv,
 #   results/stability/{kept_lost_orthogroups,kept_lost_summary,kept_lost_logistic,timepoint_attribution}.tsv,
 #   results/stability/{stable,sensitive}_string_{obs.txt,null.csv},
 #   results/external_validation/{external_validation,external_validation_control}.tsv, results/Figure5_values.tsv and
@@ -14,8 +14,8 @@ S <- "results/stability"
 lab <- fread("results/core_stability_label.tsv")
 add("core_orthogroups", nrow(lab), "results/core_stability_label.tsv: rows")
 for (st in c("stable", "sample-sensitive")) add(paste0("core_", st), lab[core_status == st, .N], paste0("core_stability_label.tsv: core_status == ", st))
-gate <- fread("results/loo_stability/loo_gate.tsv")
-add("gate_comparisons_reproduced", gate[pairs_unmatched == 0 & max_rel_diff < 1e-9, .N], "loo_gate.tsv: pairs_unmatched == 0 & max_rel_diff < 1e-9")
+unmodified <- fread("results/loo_stability/loo_unmodified_runs.tsv")
+add("unmodified_comparisons_reproduced", unmodified[pairs_unmatched == 0 & max_rel_diff < 1e-9, .N], "loo_unmodified_runs.tsv: pairs_unmatched == 0 & max_rel_diff < 1e-9")
 kl <- fread(file.path(S, "kept_lost_orthogroups.tsv"))
 for (cl in sort(unique(kl$cluster))) { add(sprintf("cluster%d_orthogroups", cl), kl[cluster == cl, .N], "kept_lost_orthogroups.tsv: by cluster")
   add(sprintf("cluster%d_stable", cl), kl[cluster == cl & core_status == "core", .N], "kept_lost_orthogroups.tsv: by cluster, core_status == core") }

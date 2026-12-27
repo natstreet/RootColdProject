@@ -2,9 +2,7 @@
 # lineage_gene_sets.R — the conserved and lineage-specific co-expressolog gene sets (deposit:
 # data/ComPlEx/Common_OG_genes_<sp>_005.RData and Unique_OG_genes_<sp>_005.RData).
 #
-# Ported from Co-expressologAnalysis.Rmd in the analysis repository the published objects came from (ColdStressRoots,
-# R/ComPlEx_and_Processing, E. van Zalen, 2025-11-17), chunks "sets of co-expressologs", "enrich clade genes" and
-# "extract genes". The co-expressologs within each lineage (Arabidopsis: Col-0 and Ost-0; broadleaf trees: aspen and
+# The co-expressologs within each lineage (Arabidopsis: Col-0 and Ost-0; broadleaf trees: aspen and
 # birch; conifers: spruce and pine) at Max.p.val < 0.05 give three sets of orthogroups.
 #   Common (conserved): the genes of the co-expressolog pairs, Max.p.val < 0.05, of orthogroups found in all three
 #                       lineages.

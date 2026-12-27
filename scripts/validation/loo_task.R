@@ -1,7 +1,7 @@
 # loo_task.R — one ComPlEx run of the leave-one-sample-out test. Run inside an empty task
 # directory: links the inputs, writes the left-out genotype's matrix without the sample (none for a baseline), runs the
 # analysis's ComPlEx.R unchanged, and keeps the comparison rows of the orthogroups with a complete clique.
-# Usage: Rscript task.R <work dir> <task id>
+# Usage: Rscript loo_task.R <work dir> <task id>
 suppressPackageStartupMessages(library(data.table))
 a <- commandArgs(trailingOnly = TRUE); W <- a[1]; id <- as.integer(a[2])
 tk <- fread(file.path(W, "tasks.tsv"))[task == id]; I <- file.path(W, "inputs/data")

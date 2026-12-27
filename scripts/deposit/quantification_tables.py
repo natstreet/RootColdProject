@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """quantification_tables.py — the gene-level tables of the deposit's data/quantification/ from its per-run Salmon files.
 
-For each genotype, every sequencing run of a sample is used (the deposited DESeq2 counts use every run; note
-that the earlier tables used one of OstR1001's two runs). Writes, per genotype:
+For each genotype, every sequencing run of a sample is used (as in the deposited DESeq2 counts). Writes, per genotype:
   <g>_gene_counts.tsv.gz   per run, transcript reads summed per gene and rounded; runs then added (the convention of the
                            deposited counts, which DESeq2's collapseReplicates also follows)
   <g>_gene_tpm.tsv.gz      runs combined per transcript (reads summed; effective length the read-weighted mean, the plain

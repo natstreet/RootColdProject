@@ -9,19 +9,16 @@
 #     Rscript export_open_formats.R [outdir]
 # Default outdir is data/open/
 #
-# Every output is written with row.names = FALSE and quote = FALSE. The
-# deposit's own ComPlEx_MR_Network.R writes with col.names = TRUE and default
-# row.names = TRUE, which emits a header one field short of its data rows and
-# breaks naive parsers (pandas, csvkit, awk). Do not copy that pattern.
+# Every output is written with row.names = FALSE and quote = FALSE,
+# so the header has one field for each column (pandas, csvkit and awk read it as is).
 
 suppressPackageStartupMessages(library(tidyverse))
 # arrow is needed only for step 5 (orthologs.parquet). Optional by design: the
 # other seven exports must not fail because one reader is unavailable.
 HAVE_ARROW <- requireNamespace("arrow", quietly = TRUE)
 
-# The deposited ComPlEx_MR_Network.R refers to this file as data/orthologs.parquet
-# (in a commented-out block); in the archive it sits at data/orthologs/orthologs.parquet.
-# Accept either rather than assuming one. Resolved here because steps 4 and 5 both need it.
+# The archive holds this file as data/orthologs/orthologs.parquet; data/orthologs.parquet is
+# accepted as well. Resolved here because steps 4 and 5 both need it.
 pq <- c("data/orthologs/orthologs.parquet", "data/orthologs.parquet")
 pq <- pq[file.exists(pq)][1]
 

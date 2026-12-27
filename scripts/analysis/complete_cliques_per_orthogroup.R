@@ -2,7 +2,7 @@
 # complete_cliques_per_orthogroup.R — how many complete cliques each conserved-core orthogroup yields (Methods).
 #
 # A complete clique has one gene per genotype with every pair a co-expressolog. The conserved core is one
-# representative complete clique per orthogroup (116 orthogroups); this counts, for each of those orthogroups, all
+# representative complete clique per orthogroup; this counts, for each of those orthogroups, all
 # its complete cliques.
 #
 # Inputs (run from a directory containing the unpacked figshare deposit `data/`, merged with this repo's data/):

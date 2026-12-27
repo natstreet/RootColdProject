@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<!-- Clique network computed with RComPlEx 0.7.1 (commit 5333478); page adapted from its
+     export_clique_network(). Copyright (c) 2026 Torgeir R. Hvidsten, MIT licence (RCOMPLEX_LICENSE.md, kept beside this page).
+     Changes: a switch between all cliques, the orthogroups with a co-expressolog in each of the 15 comparisons and the conserved core of the article; marks for those orthogroups;
+     a side panel with genes, DE calls and links to the tools; touch and pinch; a phone layout; an About panel. -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; color: #222;
+               font: 13px/1.35 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; }
+  #c { position: absolute; inset: 0; display: block; cursor: grab; }
+  #c.drag { cursor: grabbing; }
+  #bar { position: absolute; top: 8px; left: 8px; right: 8px; display: flex; gap: 8px;
+         align-items: flex-start; flex-wrap: wrap; pointer-events: none; }
+  #bar > * { pointer-events: auto; }
+  .panel { background: rgba(255,255,255,0.94); border: 1px solid #ddd; border-radius: 6px;
+           padding: 6px 9px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
+  #title { font-weight: 600; font-size: 15px; }
+  #search { width: 230px; padding: 5px 8px; border: 1px solid #ccc; border-radius: 4px; font: inherit; }
+  #results { position: absolute; top: 34px; left: 0; width: 320px; max-height: 360px; overflow: auto;
+             display: none; z-index: 5; padding: 3px 0; }
+  #results div { padding: 3px 9px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #results div:hover, #results div.on { background: #eef2fa; }
+  .tog { display: inline-flex; align-items: center; gap: 4px; margin-right: 9px; cursor: pointer; user-select: none; }
+  .sw { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
+  .tog a { cursor: pointer; color: #2F5597; }
+  .tog a.on { color: #222; font-weight: 600; cursor: default; }
+  button { font: inherit; padding: 4px 10px; border: 1px solid #ccc; border-radius: 4px; background: #fff; cursor: pointer; }
+  button:hover { background: #f4f4f4; }
+  #tip { position: absolute; pointer-events: none; display: none; max-width: 340px; z-index: 10; }
+  #info { position: absolute; top: 8px; right: 8px; width: max-content; max-width: min(640px, calc(100% - 34px)); max-height: calc(100% - 70px);
+          overflow: auto; display: none; z-index: 6; background: #fff; }
+  #info h3 { margin: 0 0 4px; font-size: 15px; }
+  #info a { color: #2F5597; cursor: pointer; text-decoration: none; }
+  #info a:hover { text-decoration: underline; }
+  #info .x { float: right; cursor: pointer; color: #888; font-size: 16px; line-height: 1; }
+  #legend { position: absolute; left: 8px; bottom: 8px; max-width: 46%; }
+  #legend .row { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; margin: 2px 0; }
+  .ln { width: 16px; height: 3px; display: inline-block; border-radius: 2px; vertical-align: middle; }
+  .mk { width: 9px; height: 9px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+  .blk { width: 12px; height: 9px; display: inline-block; vertical-align: middle; }
+  #help { position: absolute; right: 8px; bottom: 8px; color: #777; font-size: 12px; }
+  .muted { color: #6b6b6b; }
+  .it { font-style: italic; }
+  table.kv td { padding: 1px 8px 1px 0; vertical-align: top; }
+  #c { touch-action: none; }
+  table.de { border-collapse: collapse; margin-top: 4px; font-size: 12px; }
+  table.de td, table.de th { padding: 1px 4px; text-align: left; white-space: nowrap; }
+  table.de.go td:first-child { white-space: normal; }
+  table.de td.lk { font-size: 11px; }
+  table.de th { color: #6b6b6b; font-weight: 400; }
+  .u { color: #C03000; font-weight: 600; } .d { color: #0077A8; font-weight: 600; } .n { color: #bbb; }
+  #credit { position: absolute; right: 8px; bottom: 24px; color: #777; font-size: 11px; }
+  #credit a { color: #777; }
+  #aboutbox { display: none; position: absolute; top: 60px; left: 8px; width: 560px; max-width: calc(100% - 36px); max-height: calc(100% - 130px); overflow: auto; z-index: 10; background: #fff; }
+  #aboutbox .x { float: right; cursor: pointer; color: #888; font-size: 18px; line-height: 1; } #aboutbox p { margin: 6px 0; } #aboutbox dt { font-weight: 600; margin-top: 5px; } #aboutbox dd { margin: 0 0 0 10px; }
+  button.panel { cursor: pointer; font: inherit; } #toggles select { font: inherit; margin-right: 9px; }
+  #toolbox { display: none; position: absolute; top: 96px; left: 8px; width: 400px; max-width: calc(100vw - 40px); max-height: calc(100vh - 130px); overflow: auto; z-index: 10; background: #fff; padding: 10px 12px; font-size: 13px; }
+  #toolbox textarea { width: 100%; box-sizing: border-box; font: 12px monospace; margin: 4px 0; } #toolbox hr { border: 0; border-top: 1px solid #ddd; margin: 10px 0; } #toolbox .gls { max-height: 160px; overflow: auto; margin: 4px 0; }
+  #toolbox a, #info a[data-dl] { color: #2F5597; cursor: pointer; } #toolbox .x { float: right; cursor: pointer; } #toolbox button, #toolbox select { margin: 3px 0; }
+  details.dr { margin-top: 8px; border-top: 1px solid #ddd; padding-top: 6px; } details.dr summary { cursor: pointer; }
+  .asked { margin: 0 18px 6px 0; } .asked a { color: #2F5597; cursor: pointer; padding: 0 3px; } .asked b { padding: 0 2px; }
+  #desel { margin-left: 6px; }
+  @media (max-width: 640px) {
+    #desel { margin-left: 0; }
+    #search { width: 150px; }
+    #toggles { font-size: 12px; }
+    #info { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-width: none; max-height: 50%; border-radius: 10px 10px 0 0; z-index: 9; background: #fff; }
+    body.sel #legend, body.sel #credit { display: none; }
+    #legend { max-width: 70%; font-size: 11px; bottom: 30px; }
+    #help { display: none; } table.de td, table.de th { padding: 1px 3px; }
+    #credit { bottom: 6px; left: 8px; right: auto; }
+  }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="bar">
+  <div id="title" class="panel"></div>
+  <div style="position: relative">
+    <input id="search" class="panel" placeholder="Search gene, symbol or orthogroup" autocomplete="off" spellcheck="false">
+    <div id="results" class="panel"></div>
+  </div>
+  <div id="toggles" class="panel"></div>
+  <button id="fit" class="panel">Show all</button>
+  <button id="tools" class="panel">Gene list, colours, downloads</button>
+  <button id="about" class="panel">About this map</button>
+</div>
+<div id="tip" class="panel"></div>
+<div id="info" class="panel"></div>
+<div id="toolbox" class="panel"></div>
+<div id="legend" class="panel"></div>
+<div id="help">Scroll or pinch to zoom &middot; drag to move &middot; click a module to open it, a clique to select it</div>
+<div id="credit">Network view adapted from <a href="https://gitlab.com/hvidsten-lab/rcomplex" target="_blank" rel="noopener">RComPlEx</a> (Hvidsten lab, <a href="RCOMPLEX_LICENSE.md" target="_blank" rel="noopener">MIT licence</a>)</div>
+<div id="aboutbox" class="panel"></div>
+<script>
+const D = __DATA__;
+const X = __EXTRA__;
+(function () {
+  "use strict";
+  // ---------------------------------------------------------------- data
+  const nd = D.nodes, N = nd.id.length, E = D.edges, nE = E.i.length;
+  let cls = D.classes, clsCol = cls.map(c => c.colour), byShift = false;
+  const SH = null;
+  // X.set: 0 = none, 1 = in all 15 comparisons but not the core, 2 = conserved core; X.rep: holds the representative clique
+  const SETS = X.sets; let setMin = 0;
+  // cold response of a clique, from the DE calls of its genes: 1 = at least one gene is DE at a time point; 2 = none, and every
+  // gene was testable at every time point; 3 = none, but at least one gene was not testable at a time point
+  const deState = nd.og.map((_, i) => { let un = false; for (const g of X.genotypes) { const s = X.genes[g.key][i]; if (s) for (const gene of s.split("/")) { const c = X.de[g.key][gene]; if (/[ud]/.test(c)) return 1; if (c.includes("n")) un = true; } } return un ? 3 : 2; });
+  const DEF = ["any cold response", "with a DE gene", "no DE gene, all testable", "no DE gene, some not testable"].map((t, q) => q ? t + " (" + deState.filter(s => s === q).length.toLocaleString() + ")" : t);
+  let deSel = 0;
+  // colour by the cold response in one genotype at one time point (null: by class)
+  const RESP = [["up", "#C03000"], ["down", "#0077A8"], ["genes differ in direction", "#8E44AD"], ["not DE", "#BDBDBD"], ["no change found, not all genes testable", "#6E6E6E"], ["no gene of this genotype", "#EBEBEB"]].map(a => ({ name: a[0], colour: a[1] }));
+  let colBy = null;
+  const respOf = (i, g, t) => { const s = X.genes[X.genotypes[g].key][i]; if (!s) return 5; let u = false, d = false, un = false;
+    for (const gene of s.split("/")) { const c = X.de[X.genotypes[g].key][gene][t]; if (c === "u") u = true; else if (c === "d") d = true; else if (c === "n") un = true; }
+    return u && d ? 2 : u ? 0 : d ? 1 : un ? 4 : 3; };
+  const nodeCol = i => colBy ? RESP[colBy.v[i]].colour : clsCol[nd.cls[i]];
+  let listSet = null;                                             // cliques that hold a gene of the user's list
+  const vis1 = i => !hidden[nd.cls[i]] && X.set[i] >= setMin && (!deSel || deState[i] === deSel);
+  const cladeCol = {}; D.clades.forEach(c => { cladeCol[c.name] = c.colour; });
+  const S = D.species || [], nS = S.length;
+  const stages = D.stages || [], bins = D.bins || [];
+  const mods = D.modules, modIdx = {}; mods.forEach((m, q) => { modIdx[m.id] = q; });
+  const minR = (D.params && D.params.min_r) || 0.5;
+  let hidden = new Array(cls.length).fill(false);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+    c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const nsyms = nd.syms.map(s => s ? s.split(", ").length : 0);
+  const labText = i => nd.lab[i] ? nd.lab[i] + (nsyms[i] > 1 ? " +" + (nsyms[i] - 1) : "") : "";
+  const modName = id => id === 0 ? "in no module" : "M" + id;
+
+  const adj = Array.from({ length: N }, () => []);
+  for (let e = 0; e < nE; e++) { adj[E.i[e]].push(e); adj[E.j[e]].push(e); }
+  const byDegree = Array.from({ length: N }, (_, i) => i).sort((a, b) => nd.deg[b] - nd.deg[a]);
+  const medR = (() => { const r = nd.r.slice().sort((a, b) => a - b); return r[r.length >> 1] || 0.4; })();
+  let mmax = 0.1;
+  mods.forEach(m => { if (m.prof) Object.values(m.prof).forEach(a => (a || []).forEach(v => { if (v != null) mmax = Math.max(mmax, Math.abs(v)); })); });
+  // class counts of the cliques shown now, per module
+  let mcount = {}, respCount = {};
+  const recount = () => { mcount = {}; mods.forEach(m => { mcount[m.id] = new Array(cls.length).fill(0); }); for (let i = 0; i < N; i++) if (vis1(i)) mcount[nd.mod[i]][nd.cls[i]]++;
+    respCount = {}; if (colBy) { mods.forEach(m => { respCount[m.id] = new Array(RESP.length).fill(0); }); for (let i = 0; i < N; i++) if (vis1(i)) respCount[nd.mod[i]][colBy.v[i]]++; } };
+  const modClass = m => mcount[m.id], modCount = m => { const n = modClass(m).reduce((a, b) => a + b, 0); return n === m.size ? n.toLocaleString() : n.toLocaleString() + " of " + m.size.toLocaleString(); };
+  recount();
+  const maxLink = Math.max(1, ...(D.mlinks.n || [1]));
+
+  // world bounds
+  let bx0 = Infinity, bx1 = -Infinity, by0 = Infinity, by1 = -Infinity;
+  mods.forEach(m => { bx0 = Math.min(bx0, m.x - m.r * 1.12); bx1 = Math.max(bx1, m.x + m.r * 1.12);
+                      by0 = Math.min(by0, m.y - m.r * 1.12); by1 = Math.max(by1, m.y + m.r * 1.12); });
+
+  // spatial grid of nodes, for hit testing
+  const CELL = 4, grid = new Map();
+  for (let i = 0; i < N; i++) {
+    const key = Math.floor(nd.x[i] / CELL) + "," + Math.floor(nd.y[i] / CELL);
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key).push(i);
+  }
+
+  // ---------------------------------------------------------------- view
+  const cv = document.getElementById("c"), ctx = cv.getContext("2d");
+  let W = 0, H = 0, dpr = 1, cx = 0, cy = 0, k = 1, kFit = 1;
+  const toSX = x => (x - cx) * k + W / 2, toSY = y => (cy - y) * k + H / 2;
+  const toWX = sx => (sx - W / 2) / k + cx, toWY = sy => cy - (sy - H / 2) / k;
+  function fitView() {
+    // the area between the bar and the legend
+    const top = document.getElementById("bar").getBoundingClientRect().bottom + 14, bot = Math.max(H * 0.6, document.getElementById("legend").getBoundingClientRect().top - 8);
+    kFit = Math.min(W / (bx1 - bx0), (bot - top) / (by1 - by0)) * 0.97;
+    k = kFit; cx = (bx0 + bx1) / 2; cy = (by0 + by1) / 2 + ((top + bot) / 2 - H / 2) / k;
+  }
+  function resize() {
+    dpr = window.devicePixelRatio || 1; W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = W + "px"; cv.style.height = H + "px";
+  }
+  // 0 = modules, 1 = cliques: by the size of a typical clique on screen
+  const lod = () => setMin > 0 || listSet ? 1 : clamp((medR * k - 1.4) / 2.6, 0, 1);   // a subset is always drawn as cliques
+
+  let selected = -1, selSet = null, hoverNode = -1;
+  let pending = false;
+  const redraw = () => { if (!pending) { pending = true; requestAnimationFrame(() => { pending = false; draw(); }); } };
+
+  // ---------------------------------------------------------------- drawing
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    const t = lod(), am = 1 - t;
+    const vx0 = toWX(-60), vx1 = toWX(W + 60), vy0 = toWY(H + 60), vy1 = toWY(-60);
+    const inView = (x, y, r) => x + r > vx0 && x - r < vx1 && y + r > vy0 && y - r < vy1;
+
+    // links between modules
+    if (am > 0.02) {
+      ctx.strokeStyle = "rgba(170,170,170," + (0.55 * am) + ")"; ctx.lineCap = "round";
+      for (let q = 0; q < (D.mlinks.a || []).length; q++) {
+        const a = mods[modIdx[D.mlinks.a[q]]], b = mods[modIdx[D.mlinks.b[q]]];
+        if (!D.mlinks.a[q] || !D.mlinks.b[q]) continue; ctx.lineWidth = 0.6 + 9 * D.mlinks.n[q] / maxLink;
+        ctx.beginPath(); ctx.moveTo(toSX(a.x), toSY(a.y)); ctx.lineTo(toSX(b.x), toSY(b.y)); ctx.stroke();
+      }
+    }
+    // module discs
+    mods.forEach(m => {
+      if (!inView(m.x, m.y, m.r * 1.2)) return;
+      const sx = toSX(m.x), sy = toSY(m.y), sr = m.r * k;
+      if (m.id === 0) { ctx.globalAlpha = 1; ctx.fillStyle = "#888"; ctx.font = clamp(sr * 0.12, 10, 15) + "px sans-serif"; ctx.textAlign = "center";
+        if (t <= 0.5) ctx.textAlign = "left";   // beside the group, clear of the neighbouring module
+        ctx.fillText(modCount(m) + " cliques in no module", t > 0.5 ? sx : sx + sr * 1.1, t > 0.5 ? sy - sr * 1.1 : sy);
+        if (am > 0.02) for (let i = 0; i < N; i++) if (nd.mod[i] === 0 && vis1(i)) { ctx.globalAlpha = 0.45 * am; ctx.fillStyle = nodeCol(i); ctx.beginPath(); ctx.arc(toSX(nd.x[i]), toSY(nd.y[i]), Math.max(1, nd.r[i] * k), 0, 2 * Math.PI); ctx.fill(); }
+        ctx.globalAlpha = 1; return; }
+      ctx.globalAlpha = 1;
+      ctx.beginPath(); ctx.arc(sx, sy, sr, 0, 2 * Math.PI);
+      ctx.fillStyle = t > 0.5 ? "rgba(246,247,249,0.9)" : "#fff"; ctx.fill();
+      ctx.strokeStyle = "#c9c9c9"; ctx.lineWidth = 1; ctx.stroke();
+      // class ring
+      const mc = colBy ? respCount[m.id] : modClass(m), tot = mc.reduce((a, b) => a + b, 0) || 1;
+      let a0 = -Math.PI / 2;
+      ctx.lineWidth = Math.max(2, Math.min(sr * 0.09, 6 + 30 * am)); ctx.globalAlpha = am + 0.3 * t;
+      mc.forEach((n, c) => {
+        if (!n) return;
+        const a1 = a0 + 2 * Math.PI * n / tot;
+        ctx.strokeStyle = colBy ? RESP[c].colour : clsCol[c]; ctx.beginPath(); ctx.arc(sx, sy, sr * 1.045, a0, a1); ctx.stroke(); a0 = a1;
+      });
+      ctx.globalAlpha = 1;
+      if (am > 0.02) drawModuleGlyph(m, sx, sy, sr, am);
+      if (t > 0.02) {                                            // module name while zoomed in
+        ctx.globalAlpha = 0.75 * t; ctx.fillStyle = "#555";
+        ctx.font = "600 " + clamp(sr * 0.05, 11, 22) + "px sans-serif"; ctx.textAlign = "center";
+        ctx.fillText(modName(m.id) + " (" + modCount(m) + ")", sx, sy - sr * 1.1);
+        ctx.globalAlpha = 1;
+      }
+    });
+    if (t <= 0.02) return;
+
+    // links between cliques
+    const zf = clamp(Math.sqrt(medR * k / 4), 0.5, 1.5);
+    const nb = 4, paths = Array.from({ length: nb }, () => new Path2D());
+    const selPath = new Path2D(), across = new Path2D();
+    for (let e = 0; e < nE; e++) {
+      const i = E.i[e], j = E.j[e];
+      if (!vis1(i) || !vis1(j)) continue;
+      if (!inView(nd.x[i], nd.y[i], 0) && !inView(nd.x[j], nd.y[j], 0)) continue;
+      const p = (selected >= 0 && (i === selected || j === selected)) ? selPath
+              : nd.mod[i] !== nd.mod[j] ? across
+              : paths[Math.min(nb - 1, Math.floor(nb * clamp((E.r[e] - minR) / (1 - minR), 0, 0.999)))];
+      p.moveTo(toSX(nd.x[i]), toSY(nd.y[i])); p.lineTo(toSX(nd.x[j]), toSY(nd.y[j]));
+    }
+    const dim = selected >= 0 ? 0.35 : 1;
+    ctx.strokeStyle = "rgba(110,110,110," + 0.035 * t * dim + ")"; ctx.lineWidth = 0.6; ctx.stroke(across);
+    for (let b = 0; b < nb; b++) {
+      ctx.strokeStyle = "rgba(110,110,110," + (0.10 + 0.06 * b) * t * dim + ")";
+      ctx.lineWidth = (0.25 + 0.3 * b) * zf; ctx.stroke(paths[b]);
+    }
+    if (selected >= 0) { ctx.strokeStyle = "rgba(40,40,40,0.85)"; ctx.lineWidth = 1.4 * zf; ctx.stroke(selPath); }
+
+    // cliques
+    const vis = [];
+    for (let i = 0; i < N; i++) {
+      if (!vis1(i) || !inView(nd.x[i], nd.y[i], nd.r[i])) continue;
+      vis.push(i);
+    }
+    vis.sort((a, b) => nd.r[a] - nd.r[b]);                      // big ones on top
+    for (const i of vis) {
+      const px = nd.r[i] * k, sx = toSX(nd.x[i]), sy = toSY(nd.y[i]);
+      ctx.globalAlpha = t * ((selSet ? !selSet.has(i) : listSet && !listSet.has(i)) ? 0.18 : 1);
+      if (px < 10 || !nS) {
+        ctx.beginPath(); ctx.arc(sx, sy, Math.max(px, 0.8), 0, 2 * Math.PI);
+        ctx.fillStyle = nodeCol(i); ctx.fill();
+        if (px > 3) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 0.6; ctx.stroke(); }
+      } else drawNodeGlyph(i, sx, sy, px);
+      if (X.set[i] && (px > 2 || setMin)) { ctx.beginPath(); ctx.arc(sx, sy, Math.max(px, 1.5) * 1.12 + 1, 0, 2 * Math.PI);
+        ctx.strokeStyle = X.set[i] === 2 ? "#111" : "#888"; ctx.lineWidth = X.rep[i] ? clamp(px * 0.16, 1.6, 5) : 1.1; if (!X.rep[i]) ctx.setLineDash([3, 2]); ctx.stroke(); ctx.setLineDash([]); }
+      if (listSet && listSet.has(i)) { ctx.beginPath(); ctx.arc(sx, sy, Math.max(px, 2.5) * 1.3 + 2, 0, 2 * Math.PI); ctx.strokeStyle = "#D6006C"; ctx.lineWidth = clamp(px * 0.14, 1.8, 4); ctx.stroke(); }
+      if (i === selected || i === hoverNode) {
+        ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(sx, sy, Math.max(px, 3) * 1.25 + 4, 0, 2 * Math.PI);
+        ctx.strokeStyle = "#FFC400"; ctx.lineWidth = clamp(px * 0.2, 3, 7); ctx.stroke(); ctx.globalAlpha = 1;
+      }
+    }
+    ctx.globalAlpha = 1;
+    drawLabels(t);
+  }
+
+  function drawModuleGlyph(m, sx, sy, sr, am) {
+    ctx.globalAlpha = am;
+    const w = 1.24 * sr, x0 = sx - w / 2;
+    if (m.prof && bins.length) {
+      ctx.lineWidth = clamp(sr * 0.012, 1.2, 3.5); ctx.lineJoin = "round";
+      Object.keys(m.prof).forEach(cl => {
+        const v = m.prof[cl]; if (!v) return;
+        ctx.strokeStyle = cladeCol[cl] || "#555"; ctx.beginPath();
+        v.forEach((y, q) => { const X = x0 + bins[q] * w, Y = sy + 0.02 * sr - y / mmax * 0.30 * sr;
+                              q ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+        ctx.stroke();
+      });
+    }
+    stages.forEach(s => { ctx.fillStyle = s.colour; ctx.fillRect(x0 + s.xmin * w, sy + 0.34 * sr, (s.xmax - s.xmin) * w, 0.06 * sr); });
+    ctx.fillStyle = "#222"; ctx.textAlign = "center";
+    ctx.font = "600 " + clamp(sr * 0.11, 10, 30) + "px sans-serif";
+    ctx.fillText(modName(m.id) + " (" + modCount(m) + ")", sx, sy - 0.5 * sr);
+    if (m.top && sr > 62) {
+      const fs = clamp(sr * 0.07, 9, 18);
+      ctx.font = "italic " + fs + "px sans-serif"; ctx.fillStyle = "#444";
+      m.top.split(", ").forEach((s, q) => ctx.fillText(s, sx, sy + 0.52 * sr + q * fs * 1.15));
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function drawNodeGlyph(i, sx, sy, px) {
+    const ring = nodeCol(i);
+    ctx.beginPath(); ctx.arc(sx, sy, px, 0, 2 * Math.PI); ctx.fillStyle = "#fff"; ctx.fill();
+    ctx.lineWidth = px * 0.16; ctx.strokeStyle = ring;
+    ctx.beginPath(); ctx.arc(sx, sy, px * 0.92, 0, 2 * Math.PI); ctx.stroke();
+    const w = 1.25 * px, x0 = sx - w / 2;
+    ctx.lineWidth = clamp(px / 22, 0.8, 2.4); ctx.lineJoin = "round";
+    for (let s = 0; s < nS; s++) {
+      const sp = S[s], n = sp.x.length, off = i * n;
+      if (sp.v[off] == null) continue;
+      ctx.strokeStyle = cladeCol[sp.clade] || "#555"; ctx.beginPath();
+      for (let q = 0; q < n; q++) {
+        const X = x0 + sp.x[q] * w, Y = sy - clamp(sp.v[off + q], -2.5, 2.5) / 2.5 * 0.45 * px;
+        q ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y);
+      }
+      ctx.stroke();
+    }
+    // stage bar under every drawn profile (at least 2 px thick, so it shows zoomed out)
+    if (stages.length) stages.forEach(s => {
+      ctx.fillStyle = s.colour;
+      ctx.fillRect(x0 + s.xmin * w, sy + 0.5 * px, (s.xmax - s.xmin) * w, Math.max(2, 0.08 * px));
+    });
+  }
+
+  function drawLabels(t) {
+    const placed = [], cap = 700;
+    ctx.textAlign = "center"; ctx.textBaseline = "top";
+    let n = 0;
+    for (const i of byDegree) {
+      if (n >= cap) break;
+      if (!nd.lab[i] || !vis1(i)) continue;
+      const px = nd.r[i] * k; if (px < 4.5) continue;
+      const sx = toSX(nd.x[i]), sy = toSY(nd.y[i]);
+      if (sx < -50 || sx > W + 50 || sy < -50 || sy > H + 50) continue;
+      if (selSet && !selSet.has(i)) continue;
+      const fs = clamp(px * 0.5, 9, 15), txt = labText(i);
+      ctx.font = "italic " + fs + "px sans-serif";
+      const w = ctx.measureText(txt).width, x0 = sx - w / 2 - 2, y0 = sy + px + 1, x1 = x0 + w + 4, y1 = y0 + fs + 2;
+      if (placed.some(r => x0 < r[2] && x1 > r[0] && y0 < r[3] && y1 > r[1])) continue;
+      placed.push([x0, y0, x1, y1]); n++;
+      ctx.globalAlpha = t; ctx.fillStyle = "rgba(255,255,255,0.75)"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+      ctx.fillStyle = "#1a1a1a"; ctx.fillText(txt, sx, y0 + 1);
+    }
+    ctx.globalAlpha = 1; ctx.textBaseline = "alphabetic";
+  }
+
+  // ---------------------------------------------------------------- hit testing
+  function nodeAt(sx, sy) {
+    const wx = toWX(sx), wy = toWY(sy), gx = Math.floor(wx / CELL), gy = Math.floor(wy / CELL);
+    let best = -1, bd = Infinity;
+    for (let a = -1; a <= 1; a++) for (let b = -1; b <= 1; b++) {
+      const cell = grid.get((gx + a) + "," + (gy + b)); if (!cell) continue;
+      for (const i of cell) {
+        if (!vis1(i)) continue;
+        const d = Math.hypot(nd.x[i] - wx, nd.y[i] - wy) * k;
+        if (d <= Math.max(nd.r[i] * k, 5) && d < bd) { bd = d; best = i; }
+      }
+    }
+    return best;
+  }
+  function moduleAt(sx, sy) {
+    const wx = toWX(sx), wy = toWY(sy);
+    for (const m of mods) if (Math.hypot(m.x - wx, m.y - wy) <= m.r * 1.09) return m;
+    return null;
+  }
+
+  // ---------------------------------------------------------------- panels
+  const tip = document.getElementById("tip"), info = document.getElementById("info");
+  function status(i) { return X.rep[i] ? "conserved core (" + X.n_core + "), representative clique" : X.set[i] === 2 ? "core orthogroup, other clique" : X.set[i] === 1 ? "one of the " + X.n_all15 + " (" + X.status[i] + ")" : ""; }
+  const fig4 = i => X.fig4[i] ? "<tr><td class='muted'>Fig. 4 cluster</td><td>" + X.fig4[i] + (X.rep[i] ? "" : " <span class='muted'>(of the representative clique)</span>") + "</td></tr>" : "";
+  function nodeHtml(i) {
+    const c = D.classes[nd.cls[i]].name, st = status(i), ns = nd.syms[i] ? nd.syms[i].split(", ") : [];
+    return (nd.lab[i] ? "<b class='it'>" + esc(nd.lab[i]) + "</b> <span class='muted'>(Col-0)</span>" : "<b>" + esc(nd.og[i]) + "</b>") +
+      "<br><span class='sw' style='background:" + clsCol[nd.cls[i]] + "'></span> " + esc(c) + " <span class='muted'>&middot; " + esc(nd.sub[i].replace(/_/g, " ")) + "</span>" +
+      "<table class='kv'><tr><td class='muted'>orthogroup</td><td>" + esc(nd.og[i]) + "</td></tr>" +
+      (st ? "<tr><td class='muted'>in the article</td><td>" + esc(st) + "</td></tr>" : "") + fig4(i) +
+      (ns.length > 1 ? "<tr><td class='muted'>also</td><td class='it'>" + esc(ns.slice(1, 12).join(", ")) + (ns.length > 12 ? ", ..." : "") + "</td></tr>" : "") +
+      "<tr><td class='muted'>genotypes</td><td>" + nd.nsp[i] + "</td></tr><tr><td class='muted'>links</td><td>" + nd.deg[i] + "</td></tr>" +
+      "<tr><td class='muted'>module</td><td>" + (nd.mod[i] ? modName(nd.mod[i]) : "none") + "</td></tr></table>";
+  }
+  const MARK = { u: "<td class='u'>&#9650;</td>", d: "<td class='d'>&#9660;</td>", "-": "<td class='n'>&middot;</td>", n: "<td class='n' title='not testable'>?</td>" };
+  function deHtml(i) {
+    const base = X.tools_base, L = (t, u) => "<a target='_blank' rel='noopener' href='" + base + u + "'>" + t + "</a>", e = encodeURIComponent;
+    return "<div style='margin-top:6px'><b>Genes and DE calls</b> <span class='muted'>(adjusted P &le; 0.05 and |log2FC| &ge; 1, against the control)</span></div>" +
+      "<table class='de'><tr><th></th><th>gene</th>" + X.timepoints.map(t => "<th>" + esc(t) + "</th>").join("") + "<th></th></tr>" +
+      X.genotypes.map(g => { const gs = X.genes[g.key][i]; if (!gs) return "<tr><td class='muted'>" + esc(g.name) + "</td><td class='muted' colspan='" + (X.timepoints.length + 2) + "'>no gene in this clique</td></tr>";
+        const rg = X.repg[g.key][i], gl = gs.split("/"); if (rg) gl.sort((a, b) => (b === rg) - (a === rg)); return gl.map((gene, q) => "<tr><td class='muted'>" + (q ? "" : esc(g.name)) + "</td><td>" + esc(gene) + (gene === rg ? " <span title='in the representative clique of the article'>&#9670;</span>" : "") + "</td>" + X.de[g.key][gene].split("").map(c => MARK[c]).join("") +
+          (W <= 640 ? "</tr><tr><td></td><td class='lk' colspan='" + (X.timepoints.length + 1) + "'>" : "<td class='lk'>") + L("exCompare", "/excompare/?study=" + e(X.study) + "&experiment=" + e(g.experiment) + "&gene=" + e(gene)) + " &middot; " + L("exImage", "/eximage/?experiment=" + e(g.experiment) + "&gene=" + e(gene)) +
+          " &middot; " + L("exNet", "/exnet/?network=" + e(g.experiment + "::" + X.study) + "&genes=" + e(gene) + "&hrr=100&expand=20") + "</td></tr>").join(""); }).join("") +
+      "</table><div class='muted' style='font-size:11px'>&#9650; up &middot; &#9660; down &middot; &middot; not DE &middot; ? not testable (no adjusted P)" + (X.rep[i] ? "<br>&#9670; gene in the representative clique of the article" : "") + "</div>";
+  }
+  function droughtHtml(i) {
+    const Q = X.drought, rows = [];
+    X.genotypes.forEach(g => { const gs = X.genes[g.key][i]; if (!Q.de[g.key] || !gs) return; const rg = X.repg[g.key][i], gl = gs.split("/"); if (rg) gl.sort((a, b) => (b === rg) - (a === rg));
+      gl.forEach(gene => { const c = Q.de[g.key][gene]; Q.tissues.forEach((t, q) => rows.push("<tr><td class='muted'>" + (q ? "" : esc(g.name)) + "</td><td>" + (q ? "" : esc(gene)) + "</td><td class='muted'>" + esc(t) + "</td>" + c[q].split("").map(k => MARK[k]).join("") + "</tr>")); }); });
+    if (!rows.length) return "";
+    return "<details class='dr'" + (rows.length <= 8 ? " open" : "") + "><summary><b>Drought, another study</b> <span class='muted'>(van Zalen et al.; adjusted P &lt; 0.01 and |log2FC| &ge; 2, against 80% field capacity)</span></summary>" +
+      "<div style='overflow-x:auto'><table class='de'><tr><th></th><th>gene</th><th></th>" + Q.stages.map(s => "<th title='" + esc(s.title) + "'>" + esc(s.name) + "</th>").join("") + "</tr>" + rows.join("") + "</table></div>" +
+      "<div class='muted' style='font-size:11px'>Soil water as % of field capacity. " + esc(Q.note) + " ?, not testable, or no result for the gene in the table. The cut-off is stricter than for the cold calls above, so the two tables cannot be compared directly.</div></details>";
+  }
+  function moduleHtml(m) {
+    return (m.id ? "<b>" + modName(m.id) + "</b>: " + modCount(m) + " cliques" : modCount(m) + " cliques in no module") + "<br>" +
+      modClass(m).map((n, c) => n ? "<span class='sw' style='background:" + clsCol[c] + "'></span> " + esc(cls[c].name) + " " + n : "")
+       .filter(Boolean).join("<br>") +
+      (m.id && m.top ? "<br><span class='it'>" + esc(m.top) + "</span>" : "") +
+      "<br><span class='muted'>click to open</span>";
+  }
+  // the gene or orthogroup of the address, when it is in more than one clique
+  let asked = null;
+  const cameFrom = i => asked && asked.list.length > 1 && asked.list.includes(i) ? "<div class='asked'><b>" + esc(asked.name) + "</b> is in " + asked.list.length + " cliques: " +
+    asked.list.map((j, q) => j === i ? "<b>" + (q + 1) + "</b>" : "<a data-j='" + j + "'>" + (q + 1) + "</a>").join(" ") + "</div>" : "";
+  function showInfo(i) {
+    const nb = adj[i].map(e => ({ j: E.i[e] === i ? E.j[e] : E.i[e], r: E.r[e] })).filter(o => vis1(o.j)).sort((a, b) => b.r - a.r);
+    info.innerHTML = "<span class='x' id='ix'>&times;</span>" + cameFrom(i) + nodeHtml(i) + deHtml(i) + droughtHtml(i) + "<div style='margin-top:6px'><a data-dl='1'>Download this clique (TSV)</a></div>" +
+      (nb.length ? "<div style='margin-top:6px'><b>Linked cliques</b> (r)</div>" +
+        nb.slice(0, 40).map(o => "<div><a data-j='" + o.j + "'>" + (nd.lab[o.j] ? "<span class='it'>" + esc(labText(o.j)) + "</span>" : esc(nd.og[o.j])) +
+          "</a> <span class='muted'>" + o.r.toFixed(2) + " &middot; " + esc(cls[nd.cls[o.j]].name) + "</span></div>").join("") +
+        (nb.length > 40 ? "<div class='muted'>... " + (nb.length - 40) + " more</div>" : "") : "");
+    info.style.display = "block";
+    document.getElementById("ix").onclick = () => select(-1);
+    info.querySelector("a[data-dl]").onclick = () => save(table([i]), "clique_" + nd.og[i] + "_" + nd.id[i] + ".tsv");
+    info.querySelectorAll("a[data-j]").forEach(a => { a.onclick = () => { const j = +a.dataset.j; select(j); goTo(j, k); }; });
+  }
+  // module panel: size and GO terms
+  function goHtml(m) {
+    return X.go.sets.map(s => { const g = s.modules[m.id], few = !g.tested;
+      return "<div style='margin-top:8px'><b>" + esc(s.name) + "</b> <span class='muted'>" + g.annotated + " of " + g.families + " families have a GO term" + (few ? "" : " and were tested") + "</span></div>" +
+        (few ? "<div class='muted'>not tested: fewer than 20 families</div>" : !g.terms.length ? "<div class='muted'>no term passed</div>" :
+        "<table class='de go'><tr><th>GO term</th><th title='families with the term among those tested in this module'>module</th><th title='families with the term among those on the whole map'>map</th><th>adj. P</th></tr>" +
+        g.terms.map(t => "<tr><td title='" + esc(t.id) + "'>" + esc(t.term) + (t.weak ? " &dagger;" : "") + "</td><td>" + t.k + "/" + g.annotated + "</td><td>" + t.K + "/" + s.universe + "</td><td>" + (+t.p < 0.001 ? (+t.p).toExponential(0) : +t.p) + "</td></tr>").join("") + "</table>"); }).join("") +
+      "<div class='muted' style='font-size:11px;margin-top:6px'>" + esc(X.go.note) + "</div>";
+  }
+  function showModule(m) {
+    info.innerHTML = "<span class='x' id='ix'>&times;</span><b>" + modName(m.id) + "</b>: " + modCount(m) + " cliques" + (m.top ? "<br><span class='it'>" + esc(m.top) + "</span>" : "") + "<div style='margin-top:8px'><b>What do its gene families do?</b></div>" + goHtml(m);
+    info.style.display = "block"; document.getElementById("ix").onclick = () => select(-1); document.body.classList.add("sel");
+  }
+  function select(i) {
+    selected = i;
+    if (i < 0) { selSet = null; info.style.display = "none"; }
+    else { selSet = new Set([i]); adj[i].forEach(e => { selSet.add(E.i[e]); selSet.add(E.j[e]); }); showInfo(i); }
+    document.body.classList.toggle("sel", i >= 0);
+    try { history.replaceState(null, "", location.pathname + (i < 0 ? "" : "?og=" + encodeURIComponent(nd.og[i]) + "&clique=" + encodeURIComponent(nd.id[i]))); } catch (e) { /* page opened from a file */ }
+    redraw();
+  }
+
+  // ---------------------------------------------------------------- motion
+  let anim = null;
+  function flyTo(x, y, kt) {
+    const c0 = [cx, cy, k], t0 = performance.now(), dur = 650;
+    if (anim) cancelAnimationFrame(anim);
+    const step = now => {
+      const u = clamp((now - t0) / dur, 0, 1), e = u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+      const lk = Math.log(c0[2]) + (Math.log(kt) - Math.log(c0[2])) * e;
+      k = Math.exp(lk); cx = c0[0] + (x - c0[0]) * e; cy = c0[1] + (y - c0[1]) * e; draw();
+      if (u < 1) anim = requestAnimationFrame(step); else anim = null;
+    };
+    anim = requestAnimationFrame(step);
+  }
+  function goTo(i, kt) { const b = info.getBoundingClientRect(), phone = W <= 640;
+    flyTo(nd.x[i] + (phone ? 0 : (W - b.left) / 2 / kt), nd.y[i] - (phone ? (H / 2 - (document.getElementById("bar").getBoundingClientRect().bottom + b.top) / 2) / kt : 0), kt); }
+  const kMax = () => kFit * 600;
+
+  let down = null, moved = false;
+  const pts = new Map(); let pinch = null;
+  function tapAt(x, y) {
+    if (lod() >= 0.5) {
+      const i = nodeAt(x, y);
+      if (i >= 0) select(i === selected ? -1 : i);
+      else if (selected >= 0) select(-1);
+      else { const m = moduleAt(x, y); if (m) openModule(m); }
+    } else { const m = moduleAt(x, y); if (m) openModule(m); }
+  }
+  cv.addEventListener("pointerdown", ev => {
+    cv.setPointerCapture(ev.pointerId); pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pts.size === 1) { down = [ev.clientX, ev.clientY, cx, cy]; moved = false; cv.classList.add("drag"); }
+    else if (pts.size === 2) {
+      const [a, b] = [...pts.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, k0: k, wx: toWX(mx), wy: toWY(my) }; moved = true; down = null;
+    }
+  });
+  function endPointer(ev) {
+    const had = pts.has(ev.pointerId); pts.delete(ev.pointerId); cv.classList.remove("drag");
+    if (had && down && !moved && pts.size === 0) tapAt(ev.clientX, ev.clientY);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) down = null;
+    else if (pts.size === 1) { const p = [...pts.values()][0]; down = [p[0], p[1], cx, cy]; }
+  }
+  cv.addEventListener("pointerup", endPointer); cv.addEventListener("pointercancel", endPointer);
+  function openModule(m) { select(-1); if (m.id) showModule(m); flyTo(m.x, m.y, Math.min(W, H) / (2.3 * m.r)); }
+  cv.addEventListener("pointermove", ev => {
+    if (pts.has(ev.pointerId)) pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
+    if (pinch && pts.size === 2) {
+      const [a, b] = [...pts.values()], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+      k = clamp(pinch.k0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d, kFit * 0.4, kMax());
+      cx = pinch.wx - (mx - W / 2) / k; cy = pinch.wy + (my - H / 2) / k; tip.style.display = "none"; redraw(); return;
+    }
+    if (down) {
+      const dx = ev.clientX - down[0], dy = ev.clientY - down[1];
+      if (Math.abs(dx) + Math.abs(dy) > (ev.pointerType === "mouse" ? 3 : 8)) moved = true;
+      if (moved) { cx = down[2] - dx / k; cy = down[3] + dy / k; tip.style.display = "none"; redraw(); }
+      return;
+    }
+    if (ev.pointerType !== "mouse") return;
+    let html = "";
+    const prev = hoverNode; hoverNode = -1;
+    if (lod() >= 0.5) { const i = nodeAt(ev.clientX, ev.clientY); if (i >= 0) { hoverNode = i; html = nodeHtml(i); } }
+    else { const m = moduleAt(ev.clientX, ev.clientY); if (m) html = moduleHtml(m); }
+    if (html) {
+      tip.innerHTML = html; tip.style.display = "block";
+      const tw = tip.offsetWidth, th = tip.offsetHeight;
+      tip.style.left = Math.min(ev.clientX + 14, W - tw - 6) + "px";
+      tip.style.top = Math.min(ev.clientY + 14, H - th - 6) + "px";
+    } else tip.style.display = "none";
+    if (prev !== hoverNode) redraw();
+  });
+  cv.addEventListener("pointerleave", ev => { if (ev.pointerType === "mouse") { tip.style.display = "none"; if (hoverNode >= 0) { hoverNode = -1; redraw(); } } });
+  cv.addEventListener("wheel", ev => {
+    ev.preventDefault();
+    const f = Math.exp(-ev.deltaY * (ev.ctrlKey ? 0.01 : 0.0018));
+    const wx = toWX(ev.clientX), wy = toWY(ev.clientY);
+    k = clamp(k * f, kFit * 0.4, kMax());
+    cx = wx - (ev.clientX - W / 2) / k; cy = wy + (ev.clientY - H / 2) / k;
+    tip.style.display = "none"; redraw();
+  }, { passive: false });
+  cv.addEventListener("dblclick", ev => { const wx = toWX(ev.clientX), wy = toWY(ev.clientY); flyTo(wx, wy, clamp(k * 2.5, kFit, kMax())); });
+  window.addEventListener("resize", () => { resize(); redraw(); });
+  window.addEventListener("keydown", ev => { if (ev.key === "Escape") { select(-1); res.style.display = "none"; } });
+
+  // ---------------------------------------------------------------- search
+  const box = document.getElementById("search"), res = document.getElementById("results");
+  const low = { lab: nd.lab.map(s => (s || "").toLowerCase()), syms: nd.syms.map(s => (s || "").toLowerCase()),
+                alias: (nd.alias || nd.syms).map(s => "/" + (s || "").toLowerCase().replace(/ *; */g, "/") + "/"),
+                og: nd.og.map(s => (s || "").toLowerCase()),
+                gene: nd.og.map((_, i) => "/" + X.genotypes.map(g => X.genes[g.key][i] || "").join("/").toLowerCase() + "/") };
+  let hits = [];
+  box.addEventListener("input", () => {
+    const q = box.value.trim().toLowerCase();
+    if (q.length < 2) { res.style.display = "none"; return; }
+    const sc = [];
+    for (let i = 0; i < N; i++) {
+      let s = -1;
+      if (low.lab[i] === q) s = 4;
+      else if (low.lab[i].startsWith(q)) s = 3;
+      else if (("," + low.syms[i].replace(/ /g, "") + ",").includes("," + q + ",")) s = 2.5;
+      else if (low.alias[i].includes("/" + q + "/")) s = 2.2;
+      else if (low.syms[i].includes(q)) s = 2;
+      else if (low.alias[i].includes(q)) s = 1.5;
+      else if (low.og[i].includes(q)) s = 1;
+      else if (low.gene[i].includes("/" + q + "/")) s = 3.5;
+      else if (q.length > 4 && low.gene[i].includes("/" + q)) s = 0.8;
+      if (s > 0) sc.push([s, nd.deg[i], i]);
+    }
+    sc.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    hits = sc.slice(0, 25).map(a => a[2]);
+    res.innerHTML = hits.length ? hits.map(i => "<div data-i='" + i + "'>" +
+      (nd.lab[i] ? "<span class='it'>" + esc(labText(i)) + "</span> &middot; " : "") +
+      "<span class='muted'>" + esc(nd.og[i]) + " &middot; " + esc(cls[nd.cls[i]].name) + " &middot; " + modName(nd.mod[i]) + "</span></div>").join("")
+      : "<div class='muted'>no match</div>";
+    res.style.display = "block";
+    res.querySelectorAll("div[data-i]").forEach(d => { d.onclick = () => go(+d.dataset.i); });
+  });
+  box.addEventListener("keydown", ev => { if (ev.key === "Enter" && hits.length) go(hits[0]); });
+  function go(i) {
+    res.style.display = "none";
+    if (X.set[i] < setMin) setMin = 0; if (deSel && deState[i] !== deSel) deSel = 0; hidden[nd.cls[i]] = false; recount(); buildToggles();
+    select(i); goTo(i, clamp(26 / nd.r[i], kFit, kMax()));
+  }
+
+  // ---------------------------------------------------------------- toggles and legend
+  const tg = document.getElementById("toggles");
+  function buildToggles() {
+    tg.innerHTML = "<select id='set'>" + SETS.map((q, m) => "<option value='" + m + "'" + (m === setMin ? " selected" : "") + ">" + esc(q) + "</option>").join("") + "</select>" +
+      "<select id='desel' title='" + esc(X.de_text) + "'>" + DEF.map((q, m) => "<option value='" + m + "'" + (m === deSel ? " selected" : "") + ">" + esc(q) + "</option>").join("") + "</select>" +
+      cls.map((c, q) => "<label class='tog' title='" + esc(X.class_text[c.name] + (/specific$/.test(c.name) ? " " + X.class_note : "")) + "'><input type='checkbox' data-c='" + q + "'" + (hidden[q] ? "" : " checked") + "><span class='sw' style='background:" + c.colour + "'></span>" + esc(c.name) + "</label>").join("");
+    tg.querySelectorAll("input").forEach(b => { b.onchange = () => { hidden[+b.dataset.c] = !b.checked; refresh(); }; });
+    document.getElementById("set").onchange = ev => { setMin = +ev.target.value; refresh(); };
+    document.getElementById("desel").onchange = ev => { deSel = +ev.target.value; refresh(); };
+  }
+  function refresh() { recount(); if (selected >= 0) { if (vis1(selected)) showInfo(selected); else select(-1); } buildLegend(); redraw(); }
+  buildToggles();
+  document.getElementById("fit").onclick = () => { select(-1); setMin = 0; deSel = 0; listSet = null; $t("glr").innerHTML = ""; setColour("", "0"); hidden.fill(false); buildToggles(); refresh(); fitView(); redraw(); };
+  document.getElementById("title").textContent = D.title;
+  const lg = document.getElementById("legend");
+  function buildLegend() { lg.innerHTML =
+    (D.clades.length ? "<div class='row'><span class='muted'>profiles</span>" + D.clades.map(c =>
+      "<span><span class='ln' style='background:" + c.colour + "'></span> " + esc(c.name) + "</span>").join("") + "</div>" : "") +
+    (stages.length ? "<div class='row'><span class='muted'>time</span>" + stages.map(s =>
+      "<span><span class='blk' style='background:" + s.colour + "'></span> " + esc(s.name) + "</span>").join("") + "</div>" : "") +
+    (colBy ? "<div class='row'><span class='muted'>colour: " + esc(X.genotypes[colBy.g].name) + ", " + esc(X.timepoints[colBy.t]) + "</span>" + RESP.map(c => "<span><span class='sw' style='background:" + c.colour + "'></span> " + esc(c.name) + "</span>").join("") + "</div>" : "") +
+    (listSet ? "<div class='row'><span class='muted'>your list</span><span><span class='mk' style='border:2px solid #D6006C'></span> " + listSet.size + (listSet.size === 1 ? " clique" : " cliques") + "</span></div>" : "") +
+    "<div class='row'><span class='muted'>marks</span><span><span class='mk' style='border:3px solid #111'></span> core (" + X.n_core + "), representative</span><span><span class='mk' style='border:1px dashed #111'></span> core orthogroup, other clique</span><span><span class='mk' style='border:1px dashed #777'></span> rest of the " + X.n_all15 + " (" + X.n_all15_map + " on the map)</span></div>" +
+    "<div class='row muted'>" + shown() + " &middot; ring: " + (colBy ? "cold response" : "class") + " &middot; size: number of links &middot; profiles: mean per sampling time</div>";
+  }
+  // ---------------------------------------------------------------- tools: colour, gene list, downloads
+  const WORD = { u: "up", d: "down", "-": "not DE", n: "not testable" };
+  function table(list) {                                          // one row per gene
+    const Q = X.drought, head = ["clique", "orthogroup", "class", "subclass", "module", "article_set", "representative_clique", "fig4_cluster", "genotype", "gene"]
+      .concat(X.timepoints.map(t => "cold_" + t.replace(" ", ""))).concat(Q.tissues.flatMap(t => Q.stages.map(s => "drought_" + t + "_" + s.key)));
+    const out = [head.join("\t")];
+    list.forEach(i => X.genotypes.forEach(g => { const gs = X.genes[g.key][i]; if (!gs) return; gs.split("/").forEach(gene => {
+      const dr = Q.de[g.key] ? Q.de[g.key][gene].flatMap(c => c.split("").map(k => WORD[k])) : Q.tissues.flatMap(() => Q.stages.map(() => ""));
+      out.push([nd.id[i], nd.og[i], cls[nd.cls[i]].name, nd.sub[i], nd.mod[i] ? modName(nd.mod[i]) : "", ["", "all 15 comparisons", "conserved core"][X.set[i]], X.rep[i] ? "yes" : "no", X.fig4[i] || "", g.name, gene]
+        .concat(X.de[g.key][gene].split("").map(k => WORD[k])).concat(dr).join("\t")); }); }));
+    return new Blob([out.join("\n") + "\n"], { type: "text/tab-separated-values" });
+  }
+  function save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+  const current = () => { const v = []; for (let i = 0; i < N; i++) if (vis1(i) && (!listSet || listSet.has(i))) v.push(i); return v; };
+  const geneIdx = new Map(); X.genotypes.forEach(g => X.genes[g.key].forEach((s, i) => { if (s) s.split("/").forEach(x => { const q = x.toLowerCase(); if (!geneIdx.has(q)) geneIdx.set(q, new Set()); geneIdx.get(q).add(i); }); }));
+  nd.og.forEach((o, i) => { const q = o.toLowerCase(); if (!geneIdx.has(q)) geneIdx.set(q, new Set()); geneIdx.get(q).add(i); });
+  function useList(text) {
+    const ids = [...new Map(text.split(/[\s,;]+/).filter(Boolean).map(x => [x.toLowerCase(), x])).values()], found = [], miss = [], set = new Set();
+    ids.forEach(x => { const q = x.toLowerCase(), h = geneIdx.get(q) || (/^at[1-5cm]g\d{5}\.\d+$/.test(q) ? geneIdx.get(q.replace(/\.\d+$/, "")) : null); if (h) { found.push([x, [...h]]); h.forEach(i => set.add(i)); } else miss.push(x); });
+    listSet = set.size ? set : null; select(-1); return { ids, found, miss, cliques: set.size };
+  }
+  const tb = document.getElementById("toolbox");
+  tb.innerHTML = "<span class='x' id='tbx'>&times;</span><b>Your gene list</b><div class='muted'>Gene or orthogroup IDs of any of the six genotypes, separated by spaces, commas or new lines.</div>" +
+    "<textarea id='gl' rows='4' spellcheck='false' aria-label='gene list'></textarea><div><button id='glgo'>Show on the map</button> <button id='glx'>Clear</button></div><div id='glr'></div>" +
+    "<hr><b>Colour of the cliques</b><div><select id='cg' aria-label='colour by'><option value=''>by class</option>" + X.genotypes.map((g, q) => "<option value='" + q + "'>cold response in " + esc(g.name) + "</option>").join("") + "</select> <select id='ct' aria-label='time point' disabled>" +
+    X.timepoints.map((t, q) => "<option value='" + q + "'>" + esc(t) + "</option>").join("") + "</select></div>" +
+    "<hr><b>Downloads</b><div><button id='dt'>Table of the cliques shown (TSV)</button> <button id='dp'>Image of the view (PNG)</button></div><div class='muted'>The table has one row per gene, with its cold and drought calls. It follows the filters and your gene list.</div>";
+  const $t = id => document.getElementById(id);
+  $t("tools").onclick = () => { tb.style.display = tb.style.display === "block" ? "none" : "block"; if (tb.style.display === "block") { select(-1); document.getElementById("aboutbox").style.display = "none"; } };
+  $t("tbx").onclick = () => { tb.style.display = "none"; };
+  $t("glgo").onclick = () => { const r = useList($t("gl").value), hid = listSet ? [...listSet].filter(i => !vis1(i)).length : 0;
+    $t("glr").innerHTML = !r.ids.length ? "<span class='muted'>The list is empty.</span>" : "<b>" + r.found.length + " of " + r.ids.length + "</b> on the map, in " + r.cliques + (r.cliques === 1 ? " clique" : " cliques") + (hid ? " (" + hid + " hidden by the filters)" : "") + "." +
+      (r.found.length ? "<div class='gls'>" + r.found.slice(0, 200).map(f => "<div>" + esc(f[0]) + ": " + f[1].slice(0, 12).map(i => "<a data-j='" + i + "'>" + esc(nd.og[i]) + "</a> <span class='muted'>" + esc(cls[nd.cls[i]].name) + "</span>").join(", ") + (f[1].length > 12 ? ", ..." : "") + "</div>").join("") + (r.found.length > 200 ? "<div class='muted'>... " + (r.found.length - 200) + " more; the table download has them all</div>" : "") + "</div>" : "") +
+      (r.miss.length ? "<div class='muted'>Not on the map (" + r.miss.length + "): " + esc(r.miss.slice(0, 60).join(", ")) + (r.miss.length > 60 ? ", ..." : "") + "</div>" : "");
+    $t("glr").querySelectorAll("a[data-j]").forEach(a => { a.onclick = () => { tb.style.display = "none"; go(+a.dataset.j); }; }); refresh(); fitView(); redraw(); };
+  $t("glx").onclick = () => { $t("gl").value = ""; $t("glr").innerHTML = ""; listSet = null; keepFit(); };
+  function setColour(g, t) { colBy = g === "" ? null : { g: +g, t: +t, v: nd.og.map((_, i) => respOf(i, +g, +t)) }; $t("cg").value = g; $t("ct").value = t; $t("ct").disabled = g === ""; keepFit(); }
+  function keepFit() { const whole = Math.abs(k / kFit - 1) < 0.01; refresh(); if (whole) { fitView(); redraw(); } }   // the legend changes height
+  $t("cg").onchange = $t("ct").onchange = () => setColour($t("cg").value, $t("ct").value);
+  $t("dt").onclick = () => save(table(current()), "clique_map_cliques.tsv");
+  $t("dp").onclick = () => { draw(); ctx.save(); ctx.globalCompositeOperation = "destination-over"; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.restore(); cv.toBlob(b => { save(b, "clique_map.png"); redraw(); }, "image/png"); };
+  function shown() { let n = 0, og = new Set(), l = 0; for (let i = 0; i < N; i++) if (vis1(i)) { n++; og.add(nd.og[i]); } for (let e = 0; e < nE; e++) if (vis1(E.i[e]) && vis1(E.j[e])) l++;
+    return n.toLocaleString() + " cliques of " + og.size.toLocaleString() + " orthogroups, " + l.toLocaleString() + " links"; }
+  const ab = document.getElementById("aboutbox");
+  ab.innerHTML = "<span class='x' id='abx'>&times;</span><b>About this map</b>" + X.about.map(p => "<p>" + esc(p) + "</p>").join("") + "<dl>" + cls.map(c => "<dt><span class='sw' style='background:" + c.colour + "'></span> " + esc(c.name) + "</dt><dd>" + esc(X.class_text[c.name]) + "</dd>").join("") + "</dl>";
+  document.getElementById("about").onclick = () => { ab.style.display = ab.style.display === "block" ? "none" : "block"; };
+  document.getElementById("abx").onclick = () => { ab.style.display = "none"; };
+  buildLegend();
+
+  resize(); fitView(); draw();
+
+  // ---------------------------------------------------------------- address: ?gene=<id>[&experiment=<id>] or ?og=<id>[&clique=<id>]
+  function openAddress(search) {
+    const p = new URLSearchParams(search), gene = (p.get("gene") || "").trim(), og = (p.get("og") || "").trim(), ex = p.get("experiment"), name = gene || og;
+    if (!name) return null;
+    const gs = X.genotypes.filter(g => !ex || g.experiment === ex), q = name.toLowerCase(), list = [];
+    for (let i = 0; i < N; i++) if (gene ? gs.some(g => ("/" + (X.genes[g.key][i] || "") + "/").toLowerCase().includes("/" + q + "/")) : low.og[i] === q) list.push(i);
+    list.sort((a, b) => X.rep[b] - X.rep[a] || X.set[b] - X.set[a] || nd.deg[b] - nd.deg[a] || a - b);   // the article's clique first
+    asked = { name, list };
+    if (!list.length) { res.innerHTML = "<div class='muted'>" + esc(name) + " is not on the map</div>"; res.style.display = "block"; return asked; }
+    const c = gene ? -1 : list.findIndex(i => nd.id[i] === p.get("clique")); go(list[Math.max(0, c)]); return asked;
+  }
+  openAddress(location.search);
+  window.__map = { useList, setColour, table, current, counts: () => { const n = new Array(RESP.length).fill(0); colBy.v.forEach(q => n[q]++); return n; }, lod, deState, openAddress, setDe: m => { deSel = m; buildToggles(); refresh(); }, selected: () => selected, visible: () => nd.id.filter((_, i) => vis1(i)), zoomBy: f => { k = clamp(k * f, kFit * 0.4, kMax()); redraw(); }, fit: () => { fitView(); redraw(); },
+                   setSet: m => { setMin = m; buildToggles(); refresh(); }, shown, pick: og => { const i = nd.og.indexOf(og); go(i); return i; }, screen: i => [toSX(nd.x[i]), toSY(nd.y[i])], open: q => openModule(mods[q]), kRel: () => k / kFit, search: s => { box.value = s; box.dispatchEvent(new Event("input")); } };
+})();
+</script>
+</body>
+</html>

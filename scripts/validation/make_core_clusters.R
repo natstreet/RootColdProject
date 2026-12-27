@@ -3,7 +3,7 @@
 # string_external_validation.R (Fig. S4b).
 #
 # Inputs (run from a directory containing the unpacked figshare deposit `data/`):
-#   data/ComPlEx/cliques/conserved_genes_COMPLETE_filtered.RDS  116 cliques, one gene per species
+#   data/ComPlEx/cliques/conserved_genes_COMPLETE_filtered.RDS  the core cliques, one gene per species
 #   data/ComPlEx/cliques/clique_HMcluster_list.rda              clique -> cluster (analysis numbering)
 # Output: core_clusters.tsv (columns Col0, Cluster)
 # Usage:  Rscript scripts/validation/make_core_clusters.R

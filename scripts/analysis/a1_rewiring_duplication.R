@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# a1_rewiring_duplication.R — A1 (criteria fixed before the run): are opposed cold
+# a1_rewiring_duplication.R — are opposed cold
 # responses between lineages more frequent in paralogous than in orthologous core orthogroups?
 #   opposed      direction "Arabidopsis vs trees" or "angiosperms vs conifers"; not opposed: "same" or "mixed"; no direction (too
 #                little DE) excluded (tables/core_response_patterns.tsv, core_response_patterns.R)

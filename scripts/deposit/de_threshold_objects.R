@@ -1,18 +1,16 @@
 #!/usr/bin/env Rscript
-# de_threshold_objects.R — the deposit's threshold-test DE objects, from the deposited DESeq2 objects (they were
-# carried over from an earlier analysis, and the Ost-0 ones no longer matched its rebuilt object).
+# de_threshold_objects.R — the deposit's threshold-test DE objects, from the deposited DESeq2 objects.
 #   DEGs/padj_<code>.RData                     padj_df_<code>: per gene (rows in the DESeq2 object's order) padj_<tp> for each
 #                                              cold time point against the control, Wald test against a two-fold null
 #                                              (lfcThreshold = 1), and MinPadj, the smallest of them (NA when any is NA)
 #   per_timepoint_DEG_lists/<g>/DEGs_<code>_C_vs_<tp>_p0.05_l2fc1.txt     padj < 0.05 in that test
 #   per_timepoint_DEG_lists/<g>/DEGs_<code>_C_vs_<tp>_p0.05_lfc0585.txt   padj < 0.05 against a 1.5-fold null (lfcThreshold =
-#                                              log2(1.5)); the earlier lists of this name followed no recorded rule
-# Lists: genes with a positive log2 fold change first, then negative, each in gene-id order (en_US collation, as the
-# earlier lists).
+#                                              log2(1.5))
+# Lists: genes with a positive log2 fold change first, then negative, each in gene-id order (en_US collation).
 # DESeq() with default settings; alpha = 0.05 for independent filtering.
 # Usage: Rscript de_threshold_objects.R <deposit root> <out data dir>
 suppressMessages({ library(DESeq2); library(data.table) })
-invisible(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))   # gene-id order as in the earlier lists (case-insensitive collation)
+invisible(Sys.setlocale("LC_COLLATE", "en_US.UTF-8"))   # gene-id order: case-insensitive collation
 a <- commandArgs(trailingOnly = TRUE); R <- a[1]; OUT <- a[2]
 G <- list(col0 = c("dds_col0_soil.rda", "col0"), ost0 = c("dds_ost0_soil.rda", "ost0"), aspen = c("dds_Pt_new.rda", "pt"),
           birch = c("dds_Bp_new.rda", "bp"), spruce = c("dds_Pa.rda", "pa"), pine = c("dds_Ps.rda", "ps"))

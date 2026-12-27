@@ -11,7 +11,7 @@
 # Inputs (unpack data.tar.gz from figshare into ./data):
 #   data/DEGs/og_summary.RData, data/DEGs/DEGs_<genotype>.RData
 #   data/*/Orthogroups_20240613.tsv
-#   data/ComPlEx/gene2OG/gene2OG_<genotype>.rda                 (in this repository)
+#   data/ComPlEx/gene2OG/gene2OG_<genotype>.rda                 (optional; skipped if absent)
 #   data/open/gene_orthogroup_map.tsv                           (deposit v4 or later; skipped if absent)
 # Output: results/common_orthogroups.tsv (quantity, value)
 #

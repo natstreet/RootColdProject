@@ -2,7 +2,7 @@
 # manuscript_cluster_map.R — the manuscript number of each analysis cluster of the conserved core: each manuscript
 # cluster (as published, scripts/ComPlEx/reference/published_manuscript_clusters.tsv) is matched to the analysis
 # cluster (clique_HMcluster_list.rda) sharing most of its orthogroups; the match must be one-to-one.
-# Read by make_TableS3.R, make_Fig4.R, manuscript_clusters.R, cluster_profiles.R, string_by_cluster.R.
+# Read by tableS3_arabidopsis.R, make_Fig4.R, manuscript_clusters.R, cluster_profiles.R, string_by_cluster.R.
 # Usage (repository root): Rscript scripts/ComPlEx/manuscript_cluster_map.R [--renumber [a1,a2,a3,a4]]   (numbering only)
 #                          Rscript scripts/ComPlEx/manuscript_cluster_map.R --numbering [file]          (from cluster_numbering.tsv)
 # Output: data/ComPlEx/cliques/manuscript_cluster_map.tsv (manuscript_cluster, analysis_cluster, shared, analysis_size)
@@ -14,7 +14,7 @@ tab <- table(m$manuscript_cluster, m$analysis_cluster)
 cargs <- commandArgs(trailingOnly = TRUE)
 if (length(cargs) && cargs[1] == "--numbering") {
   # the numbering is read from one committed file (default scripts/ComPlEx/cluster_numbering.tsv: manuscript_cluster,
-  # analysis_cluster, identity_go, role, decision). Numbering only (membership unchanged). Each identity GO term is checked against
+  # analysis_cluster, identity_go, role, note). Numbering only (membership unchanged). Each identity GO term is checked against
   # Table S3 by tableS3_arabidopsis.R, so a rerun that relabels the analysis clusters stops instead of swapping the numbers.
   nf <- if (length(cargs) >= 2) cargs[2] else "scripts/ComPlEx/cluster_numbering.tsv"
   nb <- read.delim(nf, colClasses = c(manuscript_cluster = "integer", analysis_cluster = "integer"))

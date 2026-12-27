@@ -3,8 +3,7 @@
 # does not come from the co-expression test itself.
 #
 # Per core orthogroup (133, conserved_genes_COMPLETE_filtered.RDS), using the core's representative clique (lowest
-# MeanCliqueSum; kept whatever the stability label; earlier versions used the passing representative
-# for stable orthogroups):
+# MeanCliqueSum; kept whatever the stability label):
 #   status, manuscript cluster, complete cliques, passing cliques, orthology class (orthology_class.tsv)
 #   de_members        members that are cold DEGs in their own genotype (DEGs_<genotype>, union over time points; 0-6)
 #   peak_sign_agree   members whose largest-|log2FC| time point has the majority sign (direction of the cold response; 0-6)

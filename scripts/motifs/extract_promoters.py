@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""extract_promoters.py — promoter sequences and sequence covariates for the promoter motif track.
+"""extract_promoters.py — promoter sequences and sequence covariates.
 
 Reads a BED6 of promoter windows (promoter_windows.R; name = gene ID), extracts each window from an indexed FASTA with
 `samtools faidx` (minus-strand windows reverse-complemented with -i), and writes:
-  <out>.fa         sequences in upper case (the input to FIMO)
+  <out>.fa         sequences in upper case
   <out>_stats.tsv  gene, length, gc_frac (G+C over non-N bases), n_frac, lower_frac (soft-masked share, meaningful only if
                    the FASTA is soft-masked) and, if a second (hard-masked) FASTA is given, hardmask_frac = share of bases
                    that are N in the hard-masked copy but not in the unmasked one

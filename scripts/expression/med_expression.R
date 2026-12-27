@@ -2,7 +2,6 @@
 # med_expression.R — per-timepoint median expression per gene: for each genotype, the median over that time point's
 # samples of the deposited VST matrix (data/expression/<genotype>_root_cold_stress_expression.txt), samples assigned to time points by
 # data/open/samples.tsv. Read by clique_matrix.R (Fig. 4, the family-median clusters, paralogue agreement), make_Fig1.R and make_FigS1.R.
-# Replaces carried-over tables (dated 14 Oct, no producer) that did not equal these medians for Col-0, Ost-0, birch and Scots pine.
 # Output: data/expression/med_expression/<genotype>_med.txt.gz (Genes, <Prefix>_Control, _6h, _24h, _3d, _10d)
 # Usage (working tree): Rscript scripts/expression/med_expression.R
 suppressPackageStartupMessages(library(data.table))

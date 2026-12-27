@@ -6,7 +6,7 @@
 # Expressed genes per orthogroup: the genes of the orthogroup table (Arabidopsis, birch, Norway spruce, Scots
 # pine, aspen) that pass the ComPlEx expression filter in at least one of the six expression matrices, the filter of
 # scripts/ComPlEx/ComPlEx.R: standard deviation above 0, non-zero in at least three samples, and row mean above 1. An
-# Arabidopsis gene counts once whichever ecotype it passes in. (An earlier version counted every row of the expression matrices.)
+# Arabidopsis gene counts once whichever ecotype it passes in.
 # Eligible orthogroups: at least one expressed gene in each of the five species.
 # Response: the orthogroup has a complete clique (complete_cliques.R: one gene per genotype, all 15 pairs co-expressologs).
 # Model: logistic regression of the response on log(expressed genes), over the eligible orthogroups. Even odds is the

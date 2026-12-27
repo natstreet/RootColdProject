@@ -5,8 +5,8 @@
 # Input runs (scripts/validation/loo_task.R, one per task of tasks.tsv): for each of the 15 comparisons, one unmodified
 # run (sample "none") and one run per sample of either genotype left out; each keeps Species1, Species2, OrthoGroup and
 # Max.p.val (as ComPlEx.R writes it, 3 significant figures) for the orthogroups with a complete clique.
-# Rules, fixed before any run:
-#   gate     every unmodified run reproduces the deposited comparison table's Max.p.val for every kept pair (relative
+# Rules:
+#   check    every unmodified run reproduces the deposited comparison table's Max.p.val for every kept pair (relative
 #            difference < 1e-9) and lists the same pairs; otherwise the script stops
 #   worst    for a pair in comparison (A, B): the largest Max.p.val over the runs leaving out any one sample of A or of
 #            B; a pair absent from a run (not tested there) counts as 1
@@ -18,7 +18,7 @@
 # Inputs (working tree): data/ComPlEx/cliques/conserved_genes_COMPLETE_wider.RDS, _filtered.RDS,
 #   data/ComPlEx/PairwiseComparisons/comparison-<s1>-<s2>-abspearsonMR0.03-table.RData; <run dir> with tasks.tsv and
 #   out/task_NNN.tsv.gz
-# Outputs (<out dir>): loo_gate.tsv, loo_pairs_worst.tsv.gz, loo_members.tsv.gz, loo_cliques.tsv.gz,
+# Outputs (<out dir>): loo_unmodified_runs.tsv, loo_pairs_worst.tsv.gz, loo_members.tsv.gz, loo_cliques.tsv.gz,
 #   loo_orthogroups.tsv (core_status, representative, what failed), loo_summary.tsv
 # Usage (working tree): Rscript scripts/validation/loo_stability_score.R <run dir> <out dir>
 suppressPackageStartupMessages(library(data.table))
@@ -30,15 +30,15 @@ rd <- function(id) { f <- file.path(RUN, "out", sprintf("task_%03d.tsv.gz", id))
   x <- fread(cmd = paste("gzip -dc", shQuote(f)), colClasses = c(Species1 = "character", Species2 = "character", Max.p.val = "character")); x[, p := as.numeric(Max.p.val)]; x }
 ld <- function(f) { e <- new.env(); load(f, envir = e); as.data.table(get(ls(e)[1], e)) }
 
-## gate: unmodified runs against the deposited tables
-gate <- rbindlist(lapply(tk[sample == "none", task], function(id) {
+## check: unmodified runs against the deposited tables
+unmodified <- rbindlist(lapply(tk[sample == "none", task], function(id) {
   x <- tk[task == id]; b <- rd(id)
   d <- ld(sprintf("data/ComPlEx/PairwiseComparisons/comparison-%s-%s-abspearsonMR0.03-table.RData", x$s1, x$s2))[OrthoGroup %in% unique(b$OrthoGroup)]
   d[, p := as.numeric(Max.p.val)]; m <- merge(b[, .(Species1, Species2, p_run = p)], d[, .(Species1, Species2, p_dep = p)], by = c("Species1", "Species2"), all = TRUE)
   data.table(comparison = paste(x$s1, x$s2, sep = "-"), pairs_run = nrow(b), pairs_deposited = nrow(d), pairs_unmatched = m[is.na(p_run) | is.na(p_dep), .N],
              max_rel_diff = m[!is.na(p_run) & !is.na(p_dep), max(abs(p_run - p_dep) / pmax(p_dep, 1e-300))]) }))
-fwrite(gate, file.path(OUT, "loo_gate.tsv"), sep = "\t"); print(gate, row.names = FALSE)
-if (nrow(gate) != 15 || any(gate$pairs_unmatched > 0) || any(gate$max_rel_diff >= REL_TOL)) stop("the gate fails: unmodified runs do not reproduce the deposited tables")
+fwrite(unmodified, file.path(OUT, "loo_unmodified_runs.tsv"), sep = "\t"); print(unmodified, row.names = FALSE)
+if (nrow(unmodified) != 15 || any(unmodified$pairs_unmatched > 0) || any(unmodified$max_rel_diff >= REL_TOL)) stop("unmodified runs do not reproduce the deposited tables")
 
 ## worst leave-one-out Max.p.val per pair and comparison, over both genotypes' samples
 worst <- rbindlist(lapply(split(tk[sample != "none"], by = c("s1", "s2")), function(t) {

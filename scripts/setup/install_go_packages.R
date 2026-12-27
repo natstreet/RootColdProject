@@ -4,7 +4,7 @@
 # AnnotationDbi >= 1.73.0, which conda offers only for a Bioconductor release that its DESeq2 build does not match.
 # Downloads each Bioconductor 3.23 source package, checks its md5 against the value below (from the Bioconductor package
 # index) and installs it into the active R library. A package already installed at the stated version is left as it is.
-# Usage: Rscript scripts/setup/install_go_packages.R   (run by `pixi run reproduce` before the producers)
+# Usage: Rscript scripts/setup/install_go_packages.R   (run by `pixi run reproduce` before the other scripts)
 pkgs <- data.frame(
   name    = c("AnnotationDbi", "GO.db", "topGO"),
   version = c("1.74.0", "3.23.1", "2.64.0"),

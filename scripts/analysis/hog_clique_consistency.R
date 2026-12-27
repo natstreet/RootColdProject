@@ -6,8 +6,7 @@
 # reports; it changes no analysis object.
 #
 # The HOG table must come from the same OrthoFinder run as data/ComPlEx/Orthogroups_20240613.tsv: the script stops
-# unless every orthogroup has the same number of genes per species in both tables (as orthogroup_hog_split.R checks
-# for N0). HOG gene names are transcripts; they are mapped to the expression matrices' gene identifiers with the
+# unless every orthogroup has the same number of genes per species in both tables. HOG gene names are transcripts; they are mapped to the expression matrices' gene identifiers with the
 # Phytozome annotation (Arabidopsis PAC ids -> TAIR loci) and by removing transcript suffixes (other species).
 #
 # Inputs:  data/ComPlEx/Orthogroups_20240613.tsv, a HOG table (N<k>.tsv[.gz]), data/annotation/

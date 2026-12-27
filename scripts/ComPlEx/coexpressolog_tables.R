@@ -3,7 +3,7 @@
 #   all_expressed_genes.RData  every tested orthologue gene pair of every comparison (expr_genes)
 #   co_expressologs.RData      the pairs with Max.p.val < 0.1, the co-expressologs (co_expressologs)
 # Columns: OrthologGroup, Species1, GeneSpecies1, Species2, GeneSpecies2, [Species1pVal, Species2pVal,] MaxpVal,
-# effectSize (= Min.effect.size). Replaces the corresponding chunks of Genelists.Rmd, which no longer runs as committed.
+# effectSize (= Min.effect.size).
 # Usage (repository root): Rscript scripts/ComPlEx/coexpressolog_tables.R [comparisons dir] [out dir]
 suppressPackageStartupMessages(library(dplyr))
 a <- commandArgs(trailingOnly = TRUE)

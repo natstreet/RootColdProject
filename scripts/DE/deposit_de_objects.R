@@ -1,5 +1,5 @@
 #!/usr/bin/env Rscript
-# deposit_de_objects.R — the deposited DE objects the figure and table producers read, written from
+# deposit_de_objects.R — the deposited DE objects the figure and table scripts read, written from
 # differential_expression.R's per-gene results (DE/de_results.tsv):
 #   DEGs/per_timepoint_DEG_lists/<species>/DEGs_<species>_C_vs_<tp>_p0.05_lfc0.txt   the study's DEG call per time point
 #   DEGs/DEGs_<species>.RData            DEGs_<species>: the union over time points

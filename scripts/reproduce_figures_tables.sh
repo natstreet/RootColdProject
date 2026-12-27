@@ -1,7 +1,7 @@
 #!/bin/bash
-# reproduce_figures_tables.sh: run the producers of the figures, supplementary tables and quoted values, in order, in one
-# working directory that holds this repository's files plus the unpacked deposit (data/). Each producer's output goes to
-# the working directory (figures and their value files), tables/ or results/; each producer's console output is kept in logs/.
+# reproduce_figures_tables.sh: run the scripts of the figures, supplementary tables and quoted values, in order, in one
+# working directory that holds this repository's files plus the unpacked deposit (data/). Each script's output goes to
+# the working directory (figures and their value files), tables/ or results/; each script's console output is kept in logs/.
 #
 # Inputs besides data/ (see REPRODUCE.md):
 #   - the two STRING v12 A. thaliana files for Fig. S4b, in the working directory
@@ -49,7 +49,7 @@ fi
 run size_flag             $R scripts/validation/orthogroup_size_flag.R
 run hog_N1msa             $R scripts/analysis/hog_clique_consistency.R data/orthofinder/N1_msa.tsv results/hog_N1msa data/orthofinder/Orthogroups.tsv
 run orthology_class       $R scripts/analysis/orthology_class.R results/hog_N1msa data/orthofinder/msa_trees
-run loo_score             $R scripts/validation/loo_stability_score.R data/loo_run results/loo_stability   # leave-one-sample-out test (gate first)
+run loo_score             $R scripts/validation/loo_stability_score.R data/loo_run results/loo_stability   # leave-one-sample-out test
 run stability_label       $R scripts/analysis/core_stability_label.R                                     # sample-stability label
 run Fig6                  $R scripts/figures/make_Fig6.R                                   # TF cliques
 run FigS2                 $R scripts/figures/make_FigS2.R
@@ -90,4 +90,4 @@ run paralogue_switch      $R scripts/analysis/paralogue_switching.R
 run cold_motif_check      $R scripts/motifs/cold_motif_check.R data/cbf_check/promoters scripts/motifs/cold_panel_motifs.tsv results/external_validation/sets/external_gene_sets.tsv data/open/orthogroup_core_status.tsv results/cbf_check
 run ga_biosynthesis       $R scripts/analysis/ga_biosynthesis_check.R                     # GA biosynthesis paragraph
 run manuscript_values     $R scripts/analysis/manuscript_values.R
-echo "all producers finished"
+echo "all scripts finished"

@@ -3,16 +3,10 @@
 # genes in the network of its co-expressologs (Max.p.val < 0.1), and the complete cliques (one gene in each of the six
 # genotypes, all 15 pairs co-expressologs) in wide form.
 #
-# This is the method of completeCliques.R in the analysis repository the published objects came from
-# (ColdStressRoots, R/ComPlEx_and_Processing/completeCliques.R, 2025-11-17), with paths made relative and its results
-# collected by index rather than appended (same order). Every orthogroup is searched: the original left out eight
-# large orthogroups by a hand-made list, which is removed here; orthogroup size is reported as a flag
-# instead (scripts/validation/orthogroup_size_flag.R). Every maximal clique is enumerated, with no cap. Kept as it was:
-# orthogroups need at least three co-expressolog pairs. MeanCliqueSum is the mean Max.p.val over all 15 pairs of the
-# complete clique. The original took the mean over the clique's six genes, each gene taking the Max.p.val of its
-# first listed pair (dplyr::distinct keeps the first row per gene), which is six of the 15 pairs. Cliques with exactly
-# equal MeanCliqueSum are ordered by clique number (the original left their order to row order, so the conserved-core
-# step, which takes the first, could pick either).
+# Every orthogroup with at least three co-expressolog pairs is searched, whatever its size, and every maximal clique is
+# enumerated, with no cap. orthogroup_size_flag.R (scripts/validation) reports how orthogroup size affects the result.
+# MeanCliqueSum is the mean Max.p.val over all 15 pairs of the complete clique. Cliques with exactly equal MeanCliqueSum are
+# ordered by clique number, so that the conserved-core step, which takes the first, always picks the same one.
 #
 # Input:  data/ComPlEx/all_expressed_genes.RData (scripts/ComPlEx/coexpressolog_tables.R)
 # Output: <out>/clique_genes_filterable_COMPLETE.RDS  every pair of every clique (cliqueID, species_pair, OriginalCliqueSize)
@@ -47,8 +41,8 @@ for (i in seq_along(OGs_to_use)) {
   edges <- data.frame(from = co_g$UGeneSpecies1, to = co_g$UGeneSpecies2)
   net <- graph_from_data_frame(edges, directed = FALSE, vertices = nodes)
   largest_clique <- max_cliques(net, min = 6)
-  if (length(largest_clique) > 0) largest_clique_ok <- largest_clique   # as the original: an orthogroup without
-  if (is.null(largest_clique_ok)) next                                   # cliques reuses the previous list, whose
+  if (length(largest_clique) > 0) largest_clique_ok <- largest_clique   # an orthogroup without cliques
+  if (is.null(largest_clique_ok)) next                                   # keeps the list of the one before it, whose
   for (c in seq_along(largest_clique_ok)) {                              # genes then match no pair here
     clique_name <- attr(largest_clique_ok[[c]], "names")
     k <- k + 1

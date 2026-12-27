@@ -1,16 +1,15 @@
 #!/bin/bash
 #SBATCH -J motif_win2
 #SBATCH -p main
-#SBATCH --exclude=R2D2,pando,kalkyl
 #SBATCH -c 2
 #SBATCH --mem=32G
 #SBATCH -t 02:00:00
 #SBATCH -o logs/motif_win2_%j.out
-# Re-runs promoter_windows.R for the five genotypes (adds the first3 column for check_start_codons.py), checks that
-# the window BEDs are byte-identical to the previous run, then writes the per-gene start-codon flags.
+# Runs promoter_windows.R again for the five genotypes with the first three bases of each start codon (for check_start_codons.py),
+# stops unless the windows equal those of the first run, then writes the start-codon flag of each gene. Set WORK_DIR to the work folder.
 ulimit -c 0
 set -euo pipefail
-W=/mnt/ada/projects/spruce/nstreet/motifs_20261008; cd $W
+W=${WORK_DIR:?set WORK_DIR to the work folder}; cd $W
 export PIXI_HOME=$W/.pixi_home PIXI_CACHE_DIR=$W/.pixi_cache PATH=$W/.pixi/envs/default/bin:$PATH
 mkdir -p out/prev_windows; [ -s out/prev_windows/col0_1000.bed ] || cp out/*_windows.tsv out/*_1000.bed out/*_2000.bed out/prev_windows/
 while IFS=$'\t' read -r g gff fa pfx rep hard; do

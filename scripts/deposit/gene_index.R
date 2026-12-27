@@ -1,7 +1,6 @@
 #!/usr/bin/env Rscript
 # gene_index.R — the deposit's gene_index.tsv: one row per gene per genotype, joining the other open tables so a
-# single gene can be looked up without a join (DATA_DICTIONARY.md). Until now the table had no producer; this one
-# rebuilds it from the open tables in the same directory.
+# single gene can be looked up without a join (DATA_DICTIONARY.md). It is built from the open tables in the same directory.
 #
 # Rows: every (species, gene) in differential_expression.tsv (one row per gene; four timepoints each).
 # Columns, and the table each comes from:

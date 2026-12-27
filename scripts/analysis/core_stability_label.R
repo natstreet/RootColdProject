@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
-# core_stability_label.R — the sample-stability label of each conserved-core orthogroup: the core is the
-# 133 orthogroups; the leave-one-sample-out test (scripts/validation/loo_stability_score.R) labels, it does not filter.
+# core_stability_label.R — the sample-stability label of each conserved-core orthogroup.
+# The leave-one-sample-out test (scripts/validation/loo_stability_score.R) labels, it does not filter.
 #   core_status            stable (at least one complete clique has all six members passing) or sample-sensitive
 #   complete_cliques, passing_cliques, share_passing (passing / complete)
 #   representative         the core's representative clique (lowest MeanCliqueSum; unchanged by the label)

@@ -1,6 +1,6 @@
 #!/usr/bin/env Rscript
 # orthogroup_size_flag.R — how likely an orthogroup of a given size is to be conserved in all 15 comparisons, and that
-# probability for each core orthogroup (the size flag replaces the earlier exclusion of large orthogroups).
+# probability for each core orthogroup (the size flag).
 #
 # Expressed genes per orthogroup: the genes of the orthogroup table (Arabidopsis, birch, Norway spruce, Scots pine,
 # aspen) that are rows of the six expression matrices; an Arabidopsis gene counts once whichever ecotype it is in.

@@ -5,11 +5,11 @@
 #
 # Reproduces the published figure from the deposited data plus two intermediate inputs that are
 # provided in this repository (they are not in the figshare deposit): the per-timepoint MEDIAN
-# expression tables and Elena van Zalen's per-species gene->orthogroup maps. The published figure
+# expression tables and the per-species gene->orthogroup maps. The published figure
 # was assembled externally in Illustrator; this script regenerates its underlying values and a
 # composite rendering.
 #
-# Definitions (matching the original analysis):
+# Definitions:
 #   * expressed in a condition: median expression > 0 in the control timepoint, or in >=1 of the
 #     cold timepoints (6h/24h/3d/10d), per species. An orthogroup is expressed in a condition if
 #     >=1 of its genes is. Panel a = UpSet of the 12 species x {control, treatment} sets; the

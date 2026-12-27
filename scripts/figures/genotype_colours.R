@@ -2,8 +2,8 @@
 # genotype_colours.R — the one genotype palette of the article, its figures, the deposit's explorer and exCompare.
 #
 # Colour-blind safe (Okabe–Ito based) and paired by lineage: the two Arabidopsis accessions in blues, the two broadleaf
-# trees in greens, the two conifers in orange and pink. Every producer that colours by genotype sources this file and
-# defines no genotype colours of its own (scripts/figures/check_genotype_colours.R enforces that).
+# trees in greens, the two conifers in orange and pink. Every script that colours by genotype sources this file and
+# defines no genotype colours of its own.
 #
 #   source("scripts/figures/genotype_colours.R")   # defines GENOTYPE_COLOURS and genotype_tint()
 #   Rscript scripts/figures/genotype_colours.R     # also writes scripts/figures/genotype_colours.json for the browser
