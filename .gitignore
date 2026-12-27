@@ -28,6 +28,7 @@ __pycache__/
 !/data/annotation/bg_spruce_PA.rda
 !/data/annotation/bg_pine_PS.rda
 !/data/annotation/gene_aliases_20140331.txt
+!/data/annotation/go_terms_with_descendants.tsv
 !/data/DEGs/
 /data/DEGs/*
 !/data/DEGs/og_summary.RData
@@ -37,7 +38,7 @@ __pycache__/
 /data/DEGs/per_timepoint_DEG_lists/*/*
 !/data/DEGs/per_timepoint_DEG_lists/*/*_p0.05_lfc0.txt
 !/data/external_gene_sets/
-!/data/companion_a2/
+!/data/companion_scores/
 !/data/clique_map/
 !/data/hr_family_domains/
 .pixi/

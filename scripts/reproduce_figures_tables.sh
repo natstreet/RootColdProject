@@ -1,14 +1,14 @@
 #!/bin/bash
 # reproduce_figures_tables.sh: run the scripts of the figures, supplementary tables and quoted values, in order, in one
 # working directory that holds this repository's files plus the unpacked deposit (data/). Each script's output goes to
-# the working directory (figures and their value files), tables/ or results/; each script's console output is kept in logs/.
+# the working directory (figures and their value files; Figs 2 and 5: figures/), tables/ or results/; each script's console output is kept in logs/.
 #
 # Inputs besides data/ (see REPRODUCE.md):
 #   - the two STRING v12 A. thaliana files for Fig. S4b, in the working directory
 #     (3702.protein.links.detailed.v12.0.txt.gz, 3702.protein.aliases.v12.0.txt.gz, from https://string-db.org);
-#   - optional, to rerun three steps from their raw inputs instead of the copies in data/ (their outputs are committed):
+#   - optional, to rerun four steps from their raw inputs instead of the copies in data/ (their outputs are committed):
 #       HR_DOMAINS_INPUTS="<Pfam-A.hmm> <spruce proteins .fa.gz> <pine proteins .fa.gz>"  hmmscan of the NLR families
-#       COMPANION_DDS=<folder>          the dds objects of the companion conifer experiment (van Zalen et al. 2026)
+#       COMPANION_DDS=<folder>          the DESeq2 objects of the companion conifer experiment (van Zalen et al. 2026, doi:10.17044/scilifelab.32593647)
 #       EXTERNAL_TABLES=<folder>        the published supplementary tables behind the A. thaliana cold gene sets
 #       CORE_NEIGHBOURHOODS=run         recompute data/ComPlEx/core_neighbourhoods/ (15 runs of core_neighbourhoods.R)
 #   - WORKED_EXAMPLE: the orthogroup of Fig. S1 (default OG0005042).
@@ -59,10 +59,14 @@ run tf_clique_directions  $RD scripts/analysis/tf_clique_directions.R
 run core_response         $R scripts/analysis/core_response_patterns.R
 run a1_rewiring           $R scripts/analysis/a1_rewiring_duplication.R                   # duplication and response direction
 run aspen_degs            $R scripts/analysis/aspen_timepoint_degs.R                      # aspen DEGs per time point
-if [ -n "${COMPANION_DDS:-}" ]; then                                                       # DESeq2 refits of the companion conifer data (heavy; HPC)
-  run a2_companion        $RD scripts/companion/a2_tissue_stress_specificity.R "$COMPANION_DDS"
-else echo "== a2_companion: COMPANION_DDS not set; results/a2_*.tsv copied from data/companion_a2"; cp data/companion_a2/a2_*.tsv results/; fi
+mkdir -p results/cluster_responses
+if [ -n "${COMPANION_DDS:-}" ]; then                                                       # scores of the companion conifer samples from their DESeq2 objects
+  run companion_scores    $RD scripts/companion/companion_sample_scores.R "$COMPANION_DDS" results/cluster_responses/companion_sample_scores.tsv
+else echo "== companion_scores: COMPANION_DDS not set; copied from data/companion_scores"; cp data/companion_scores/companion_sample_scores.tsv results/cluster_responses/; fi
+run cluster_responses     $R scripts/analysis/cluster_response_tests.R results/cluster_responses/companion_sample_scores.tsv results/cluster_responses   # cold responses of the clusters
+run Fig5                  $R scripts/figures/make_Fig5.R
 run FigS5                 $R scripts/figures/make_FigS5.R                                  # companion conifers
+run TableS4               $R scripts/analysis/make_TableS4.R
 run orthology_tables      $R scripts/analysis/orthology_class_tables.R
 if [ "${CORE_NEIGHBOURHOODS:-}" = run ]; then                                              # 15 genotype pairs; genome-wide mutual-rank matrices (HPC)
   for pr in col0-ost0 col0-aspen col0-birch col0-spruce col0-pine ost0-aspen ost0-birch ost0-spruce ost0-pine aspen-birch aspen-spruce aspen-pine birch-spruce birch-pine spruce-pine; do
@@ -73,7 +77,6 @@ WX=${WORKED_EXAMPLE:-OG0005042}
 run FigS1                 $R scripts/figures/make_FigS1.R "$WX"
 run worked_example        $R scripts/analysis/worked_example_table.R "$WX" "results/worked_example_$WX.tsv"
 run cluster_profiles      $R scripts/analysis/cluster_profiles.R data/open results/cluster_profiles
-run Fig5                  $R scripts/figures/make_Fig5.R                                   # growth components
 run core_clusters         $R scripts/validation/make_core_clusters.R
 run string_validation     $R scripts/validation/string_external_validation.R
 run string_by_cluster     $R scripts/validation/string_by_cluster.R

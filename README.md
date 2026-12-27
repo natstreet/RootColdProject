@@ -19,14 +19,15 @@ ten-day 5 °C (chilling) treatment. Differential expression is largely lineage-s
 co-expression (ComPlEx) identifies orthogroups whose co-expression is conserved in all 15 pairwise genotype
 comparisons, and a conserved core in which one gene per genotype forms a complete clique of co-expressologs.
 Supporting analyses compare the core with an unrelated-partner null, test the coherence of its clusters in an
-independent co-expression resource (STRING), and label each core orthogroup by its sensitivity to single samples.
+independent co-expression resource (STRING), label each core orthogroup by its sensitivity to single samples, and test
+the cold response of the translation, cell-division and epidermal clusters with samples as replicates.
 The numbers quoted in the article are collected, each with its source file, by `scripts/analysis/manuscript_values.R`.
 
 ## Data
 The scripts read their inputs from a local `data/` directory. Most of it is not held in this
 repository and is obtained as follows:
 
-- **Processed data** (version 6): SciLifeLab figshare, doi:10.17044/scilifelab.32747586. Download `data.tar.gz`
+- **Processed data** (version 7): SciLifeLab figshare, doi:10.17044/scilifelab.32747586. Download `data.tar.gz`
   and unpack its `data/` folder in the repository root (`tar xzf data.tar.gz ./data`). It holds `expression/`,
   `dds/`, `quantification/`, `metadata/`, `DEGs/`, `TranscriptionFactors/`, `annotation/`, `orthologs/`, `ComPlEx/`,
   `networks/`, `open/` (the tables in open formats), `orthofinder/` (the N1 hierarchical orthogroups and gene trees
@@ -61,14 +62,14 @@ scripts/GO/          GO enrichment (Tables S1, S2, S3)
 scripts/annotation/  GO-enrichment backgrounds (expressed genes per species)
 scripts/figures/     Figure scripts
 scripts/validation/  Analyses supporting the conserved core
-scripts/analysis/    Counts and tests quoted in the text; the value list (manuscript_values.R)
+scripts/analysis/    Cold responses of the clusters (Fig. 5, Table S4), counts and tests quoted in the text; the value list (manuscript_values.R)
 scripts/companion/   The companion conifer experiment (Fig. S5)
 scripts/deposit/     Builders of the deposited tables
 scripts/expression/  DESeq2 objects, expression matrices and per-timepoint medians
 scripts/motifs/      Promoter sequences and the cold-motif check
 scripts/clique_map/  The interactive clique map of the resource
 docs/                Method of the species co-expression networks
-results/             Outputs of a run on the version 6 deposit, for checking a run
+results/             Outputs of a run on the version 7 deposit, for checking a run
 data/                Small inputs held here (see REPRODUCE.md); unpack the deposit's data/ here
 ```
 

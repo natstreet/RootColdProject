@@ -1,11 +1,11 @@
 #!/usr/bin/env Rscript
-# cluster_profiles.R — cluster-level cold response of the conserved-core cliques (Results, clusters 1 and 2).
+# cluster_profiles.R — median log2 fold change of each conserved-core cluster, and the members of the translation cluster.
 #
-# Produces the numbers quoted in the Results for manuscript clusters 1 and 2: per cluster, genotype and timepoint, the
+# Descriptive; the tests of the clusters' cold responses are in cluster_response_tests.R. Per cluster, genotype and timepoint, the
 # median log2 fold change, the equivalent fold, and how many orthogroups rise, fall and change at least two-fold. Each
 # orthogroup counts once: its value is the median log2 fold change over that genotype's clique genes (every gene in
 # any of its complete cliques, as for the Fig. 4 rows); n_genes is the number of clique genes behind the cluster value.
-# Also lists cluster 2's members with their Arabidopsis annotation, which is the basis for naming the
+# Also lists the translation cluster's members with their Arabidopsis annotation, which is the basis for naming the
 # member classes in the text.
 #
 # Inputs (repository root): data/ComPlEx/cliques/conserved_genes_COMPLETE_{filtered,wider}.RDS and clique_HMcluster_list.rda

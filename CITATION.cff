@@ -1,7 +1,7 @@
 cff-version: 1.2.0
 message: If you use this code, please cite it and the associated article, and the processed data deposit it reads.
 type: software
-version: "3.3"
+version: "3.4"
 title: "Analysis code for: A comparative transcriptomic resource for the root cold response of boreal trees across the angiosperm–gymnosperm divide"
 authors:
   - given-names: "Tuuli"
@@ -43,7 +43,7 @@ identifiers:
     description: This code (concept DOI, resolves to the latest version)
   - type: doi
     value: 10.17044/scilifelab.32747586
-    description: The processed data deposit the code reads (version 6)
+    description: The processed data deposit the code reads (version 7)
 license: MIT
 repository-code: https://github.com/natstreet/RootColdProject
 keywords:

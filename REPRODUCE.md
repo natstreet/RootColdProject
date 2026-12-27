@@ -1,7 +1,7 @@
 # Reproducing the figures, tables and quoted values
 
 The scripts in `scripts/` regenerate the article's figures, supplementary tables and the numbers quoted in its text from
-the processed data deposited on SciLifeLab figshare (doi:10.17044/scilifelab.32747586, version 6).
+the processed data deposited on SciLifeLab figshare (doi:10.17044/scilifelab.32747586, version 7).
 
 ## Setup
 
@@ -30,7 +30,7 @@ the processed data deposited on SciLifeLab figshare (doi:10.17044/scilifelab.327
    (https://string-db.org): `3702.protein.links.detailed.v12.0.txt.gz` and `3702.protein.aliases.v12.0.txt.gz`.
    Put them in the repository root.
 4. **Run.** `pixi run reproduce` (or `bash scripts/reproduce_figures_tables.sh .`) runs every script in order. Figures
-   and their value files are written to the repository root, supplementary tables to `tables/`, other outputs to
+   and their value files are written to the repository root (Figs 2 and 5 to `figures/`), supplementary tables to `tables/`, other outputs to
    `results/`, and each step's console output to `logs/`. The values quoted in the text are collected, each with its
    source file, in `results/manuscript_values.tsv` by `scripts/analysis/manuscript_values.R`. On a laptop (Apple M-series, 48 GB memory) the run takes
    about 6 minutes.
@@ -48,14 +48,15 @@ These small inputs are in neither the deposit nor a public database in this form
 | `data/ComPlEx/core_neighbourhoods/` | the co-expression neighbours of every conserved-core clique member, per genotype pair (Fig. S1, core module directions) | `scripts/ComPlEx/core_neighbourhoods.R`, one run per genotype pair (genome-wide mutual-rank matrices; an HPC cluster). The script stops unless its overlap counts equal those of the deposited comparison tables |
 | `data/pseudo_family_null/` | the unrelated-partner null of Fig. S4a | `scripts/validation/pseudo_families.R`, `pseudo_family_complex.R` (15 runs on an HPC cluster) and `pseudo_family_summary.R` |
 | `data/external_gene_sets/` | the published *A. thaliana* cold gene sets (gene identifiers and direction), and the CRT/DRE motif counts of Zhao et al. (2016, Table S3) | `scripts/validation/external_gene_sets.R` from the supplementary tables of Jia et al. (2016, doi:10.1111/nph.14088), Zhao et al. (2016, doi:10.1104/pp.16.00533) and Calixto et al. (2018, doi:10.1105/tpc.18.00177) |
-| `data/companion_a2/` | the companion-conifer tests behind Fig. S5 | `scripts/companion/a2_tissue_stress_specificity.R` on the DESeq2 objects of van Zalen et al. (2026, doi:10.64898/2026.08.03.742458) |
+| `data/companion_scores/` | the score of each tested core cluster in every companion-conifer sample (Fig. S5) | `scripts/companion/companion_sample_scores.R` on the DESeq2 objects of van Zalen et al. (2026, doi:10.17044/scilifelab.32593647) |
+| `data/annotation/go_terms_with_descendants.tsv` (also in the deposit) | the three GO terms used to choose genes by annotation (Table S4), each with its more specific terms; Gene Ontology release of 2026-12-16 | `scripts/analysis/go_terms_with_descendants.R` from QuickGO |
 | `data/clique_map/` | the drought response of the spruce and pine genes on the clique map | `scripts/clique_map/drought_calls.R` on the DESeq2 objects and DEG lists of van Zalen et al. (2026, doi:10.17044/scilifelab.32593647) |
 | `data/hr_family_domains/` | Pfam domains of the conifer-only hypersensitive-response families | `scripts/analysis/hr_family_domains.R` (hmmscan against Pfam-A, on the Norway spruce and Scots pine proteomes) |
 
-By default the run uses the neighbourhoods as committed and copies `data/external_gene_sets/`, `data/companion_a2/` and `data/hr_family_domains/` into `results/`. To rerun them
+By default the run uses the neighbourhoods as committed and copies `data/external_gene_sets/`, `data/companion_scores/` and `data/hr_family_domains/` into `results/`. To rerun them
 from their raw inputs, set before the run: `CORE_NEIGHBOURHOODS=run`,
 `EXTERNAL_TABLES=<folder with the five supplementary tables as downloaded>`, `COMPANION_DDS=<folder with the companion
-DESeq2 objects dds_{SCR,SCN,SDR,SDN,PCR,PCN,PDR,PDN}.rda>` (a cluster job: 12 DESeq2 refits), and
+DESeq2 objects dds_{SCR,SCN,SDR,SDN,PCR,PCN,PDR,PDN}.rda>` (about half a minute), and
 `HR_DOMAINS_INPUTS="<Pfam-A.hmm> <spruce proteins .fa.gz> <pine proteins .fa.gz>"`.
 
 ## Definitions used throughout
@@ -82,17 +83,18 @@ Inputs are under `data/` unless a path says otherwise.
 | Fig. 2 | `scripts/figures/make_Fig2.R` | `DEGs/per_timepoint_DEG_lists/`, `DEGs/log2FoldChange_*.RData` |
 | Fig. 3 | `scripts/figures/make_Fig3.R` | `ComPlEx/co_expressologs.RData`, the Table S2 output; values in `results/Figure3_venn_regions.tsv` and `results/Figure3b_values.tsv` |
 | Fig. 4 | `scripts/figures/make_Fig4.R`, with `scripts/figures/fig4_captions_family_level.R` (block captions from Table S3) and `scripts/analysis/paralogue_agreement.R` | `ComPlEx/cliques/`, `expression/med_expression/`, `scripts/figures/cluster_labels.tsv` |
-| Fig. 5 | `scripts/figures/make_Fig5.R`, after `scripts/analysis/cluster_profiles.R` | `open/` (first argument of `cluster_profiles.R`), `DE/de_results.tsv`, `ComPlEx/cliques/`, Table S3, `scripts/figures/Fig5_cluster_labels.tsv`; values in `results/Figure5_values.tsv` |
+| Fig. 5 | `scripts/figures/make_Fig5.R`, after `scripts/analysis/cluster_response_tests.R` (with `scripts/analysis/cluster_response_functions.R`) | `expression/`, `open/samples.tsv`, `open/gene_orthogroup_map.tsv`, `ComPlEx/cliques/`, `ComPlEx/all_expressed_genes.RData`, `annotation/Athal_go_ids.tsv`, `annotation/go_terms_with_descendants.tsv`, `companion_scores/`; samples, tests and checks in `results/cluster_responses/` |
 | Fig. 6 | `scripts/figures/make_Fig6.R` (cliques from `scripts/analysis/tf_cliques.R`) | `ComPlEx/cliques/`, `expression/`, `DEGs/`, `results/orthogroup_size_rule.tsv`, `results/orthology_class.tsv`, `results/core_stability_label.tsv` |
 | Fig. S1 (worked example OG0005042) | `scripts/figures/make_FigS1.R`, `scripts/analysis/worked_example_table.R` | `ComPlEx/cliques/`, `ComPlEx/orthologs-col0-*.RData`, `DE/de_results.tsv`, `expression/`, `annotation/`; neighbourhoods from `scripts/ComPlEx/core_neighbourhoods.R` and `scripts/analysis/core_module_directions.R` |
 | Fig. S2 | `scripts/figures/make_FigS2.R` | `ComPlEx/co_expressologs.RData`, `DEGs/DEGs_*.RData` |
 | Fig. S3 | `scripts/figures/make_FigS3.R` | `ComPlEx/co_expressologs.RData`; values in `results/Figure_S3_values.tsv` |
 | Fig. S4 | `scripts/figures/make_FigS4.R` | panel a: `data/pseudo_family_null/`; panel b: `scripts/validation/make_core_clusters.R`, then `scripts/validation/string_external_validation.R` (STRING files) |
-| Fig. S5 | `scripts/figures/make_FigS5.R` | `results/a2_per_level_medians.tsv`, `scripts/figures/FigS5_cluster_labels.tsv` |
+| Fig. S5 | `scripts/figures/make_FigS5.R`, after `scripts/analysis/cluster_response_tests.R` | `results/cluster_responses/tests.tsv` and `results/cluster_responses/companion_sample_scores.tsv` (copied from `data/companion_scores/`, or made from the companion DESeq2 objects when `COMPANION_DDS` is set) |
 | Fig. S6 | `scripts/figures/make_FigS6.R` | `ComPlEx/co_expressologs.RData`, `expression/` |
 | Table S1 | `scripts/GO/make_TableS1.R` (with `scripts/GO/go_table_utils.R`) | `DEGs/`, `ComPlEx/Orthogroups_20240613.tsv`, `annotation/` |
 | Table S2 | `scripts/GO/make_TableS2.R` | `ComPlEx/co_expressologs.RData`, `annotation/`, `DEGs/` |
 | Table S3 | `scripts/GO/tableS3_arabidopsis.R` (one test per cluster on the Col-0 annotation, gene and family level) | `ComPlEx/cliques/`, `ComPlEx/Orthogroups_20240613.tsv`, `expression/`, `annotation/`, `results/orthogroup_size_rule.tsv` |
+| Table S4 | `scripts/analysis/make_TableS4.R`, after `scripts/analysis/cluster_response_tests.R` | `results/cluster_responses/`, `annotation/go_terms_with_descendants.tsv` |
 | Size rule and size flag | `scripts/ComPlEx/size_rule.R`, `scripts/validation/orthogroup_size_flag.R` | `ComPlEx/`; `results/orthogroup_size_rule.tsv`, `results/orthogroup_size_model.tsv`, `results/orthogroup_size_flag.tsv` |
 | Orthology class (orthologous or paralogous) | `scripts/analysis/hog_clique_consistency.R`, then `scripts/analysis/orthology_class.R`; tables by `scripts/analysis/orthology_class_tables.R` | `orthofinder/{N1_msa.tsv,Orthogroups.tsv,msa_trees/}`; `results/orthology_class.tsv` |
 | Sample-stability label | `scripts/validation/loo_stability_score.R`, then `scripts/analysis/core_stability_label.R` | `loo_run/` (665 leave-one-sample-out runs and 15 unmodified runs); `results/core_stability_label.tsv` |
@@ -104,6 +106,7 @@ Inputs are under `data/` unless a path says otherwise.
 | Conifer-only co-expressologs and the hypersensitive-response families | `scripts/GO/conifer_only_go.R`, `scripts/deposit/conifer_defence_tables.R` | `ComPlEx/`, `annotation/`, `data/hr_family_domains/` (copied to `results/hr_family_domains/`) |
 | TF clique responses | `scripts/analysis/tf_clique_directions.R` | `dds/`, `expression/`, `annotation/`, the cliques of `scripts/analysis/tf_cliques.R`; `results/tf_clique_directions.tsv` |
 | Response patterns, duplication and direction, paralogue use | `scripts/analysis/core_response_patterns.R`, `scripts/analysis/a1_rewiring_duplication.R`, `scripts/analysis/paralogue_switching.R` | `ComPlEx/`, `DE/de_results.tsv`, `expression/`, `results/orthology_class.tsv` |
+| Median log2 fold change per cluster; members of the translation cluster | `scripts/analysis/cluster_profiles.R` | `open/orthogroup_annotation.tsv`, `DE/de_results.tsv`, `ComPlEx/cliques/`; `results/cluster_profiles/` |
 | Aspen DEGs per time point | `scripts/analysis/aspen_timepoint_degs.R` | `DE/de_results.tsv`, `DEGs/` |
 | Gibberellin paragraph | `scripts/analysis/ga_biosynthesis_check.R` | `ComPlEx/PairwiseComparisons/`, `DEGs/`, `expression/`, `annotation/` |
 | Values quoted in the text | `scripts/analysis/manuscript_values.R` | the outputs above |
@@ -118,6 +121,7 @@ Run on their own (not by the driver):
 | Core size under other size rules (Methods) | `scripts/analysis/core_sensitivity.R` | working trees built with `scripts/ComPlEx/size_rule.R` and a fixed threshold |
 | ENA runs, sequencing depth and platform per sample | `scripts/deposit/sample_ena_runs.R` | `open/samples.tsv`, `quantification/`, the ENA portal API (network); `results/sample_ena_runs.tsv`, `results/sequencing_depth.tsv` |
 | Species co-expression networks of the resource | `scripts/networks/export_network_inputs.R`, then `scripts/networks/build_coexpression_network.R` per genotype (method: `docs/coexpression_networks.md`) | `dds/` |
+| GO terms with their more specific terms (genes chosen by annotation, Table S4) | `scripts/analysis/go_terms_with_descendants.R` | QuickGO (network); `annotation/go_terms_with_descendants.tsv` |
 
 ## How the deposited objects were made
 
@@ -144,7 +148,7 @@ Order for the core: `ones_and_zeros.R` and `complete_cliques.R`; `size_rule.R`; 
 
 ## Committed outputs
 
-`results/` holds outputs of a run on version 6 of the deposit, for checking a run and for outputs that need inputs
+`results/` holds outputs of a run on version 7 of the deposit, for checking a run and for outputs that need inputs
 outside the deposit (`results/sample_ena_runs.tsv`, `results/sequencing_depth.tsv`: network access to ENA). A run
 rewrites them.
 

@@ -588,7 +588,7 @@ const X = __EXTRA__;
   function refresh() { recount(); if (selected >= 0) { if (vis1(selected)) showInfo(selected); else select(-1); } buildLegend(); redraw(); }
   buildToggles();
   document.getElementById("fit").onclick = () => { select(-1); setMin = 0; deSel = 0; listSet = null; $t("glr").innerHTML = ""; setColour("", "0"); hidden.fill(false); buildToggles(); refresh(); fitView(); redraw(); };
-  document.getElementById("title").textContent = D.title;
+  { const t = document.getElementById("title"), a = document.createElement("a"); a.href = X.tools_base + "/"; a.textContent = "Home"; a.title = "Start page: all tools and studies"; a.style.cssText = "color:#2F5597;font-weight:400"; t.append(a, " \u203a " + D.title); }
   const lg = document.getElementById("legend");
   function buildLegend() { lg.innerHTML =
     (D.clades.length ? "<div class='row'><span class='muted'>profiles</span>" + D.clades.map(c =>

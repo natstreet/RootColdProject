@@ -1,12 +1,14 @@
 #!/usr/bin/env Rscript
-# manuscript_values.R — the value list for the manuscript's sample-stability and validation statements,
+# manuscript_values.R — the values quoted in the text of the article,
 # each read at run time from the output of a script; nothing is typed in. One row per value: name, value, source (file and filter).
 # Inputs (working tree, written by the run): results/core_stability_label.tsv, results/loo_stability/loo_unmodified_runs.tsv,
 #   results/stability/{kept_lost_orthogroups,kept_lost_summary,kept_lost_logistic,timepoint_attribution}.tsv,
 #   results/stability/{stable,sensitive}_string_{obs.txt,null.csv},
-#   results/external_validation/{external_validation,external_validation_control}.tsv, results/Figure5_values.tsv and
-#   results/Figure5c_values.tsv (make_Fig5.R), results/orthogroup_sizes_all.tsv and results/orthogroup_size_rule.tsv (near-core),
+#   results/external_validation/{external_validation,external_validation_control}.tsv,
+#   results/cluster_responses/{tests,random_gene_sets,genes_and_samples}.tsv (cluster_response_tests.R), results/orthogroup_sizes_all.tsv and results/orthogroup_size_rule.tsv (near-core),
 #   data/TranscriptionFactors/TF_col0.RData, the col0 comparison tables, results/cbf_check/ (cold_motif_check.R)
+#   string_obs.txt, string_null.csv, Figure1_panel_values.tsv, results/{common_orthogroups,a1_rewiring_duplication,aspen_timepoint_degs}.tsv,
+#   tables/{TableS1_commonDEG_GO_classic,conifer_only_defence_summary}.tsv, data/pseudo_family_null/null_summary.tsv
 # Output: results/manuscript_values.tsv. Usage (working tree): Rscript scripts/analysis/manuscript_values.R
 suppressPackageStartupMessages(library(data.table))
 V <- list(); add <- function(name, value, source) V[[length(V) + 1]] <<- data.table(name = name, value = as.character(value), source = source)
@@ -48,12 +50,26 @@ for (st in c("stable", "sensitive", "all")) for (cl in c(sprintf("cluster_%d", K
   add(sprintf("ext_%s_%s_%s", st, cl, se), sprintf("%d/%d; expected %.2f; fold %.2f; q %.2g; %s", r$overlap, r$members, r$expected, r$fold, r$q, r$call),
       "external_validation.tsv: representative members") }
 add("external_universe", unique(ev$universe), "external_validation.tsv: universe")
-# Fig. 5: panel a/b values per cluster, genotype and time point; panel c means per genotype
-f5 <- fread("results/Figure5_values.tsv")
-for (i in seq_len(nrow(f5))) add(sprintf("fig5_cluster%d_%s_%s", f5$cluster[i], f5$genotype[i], f5$timepoint[i]), f5$median_log2fc[i], "Figure5_values.tsv")
-f5c <- fread("results/Figure5c_values.tsv")
-for (i in seq_len(nrow(f5c))) { add(sprintf("fig5c_%s_cluster3_mean_24h_10d", f5c$genotype[i]), round(f5c$mean_24h_to_10d_cluster3[i], 3), "Figure5c_values.tsv")
-  add(sprintf("fig5c_%s_cluster1_mean_24h_10d", f5c$genotype[i]), round(f5c$mean_24h_to_10d_cluster1[i], 3), "Figure5c_values.tsv") }
+# cold responses of the clusters (Fig. 5, Fig. S5, Table S4): the change, its 95% confidence interval and adjusted P of every main comparison, then the counts and checks the text quotes
+rt <- fread("results/cluster_responses/tests.tsv"); KN <- c(translation = KR[["tr"]], cell_division = KR[["cd"]], epidermal_root_hair = cluster_of("epidermal_root_hair")); DF <- "translation - cell_division"
+RF <- "cluster_responses/tests.tsv"; short <- c("against control" = "response", "tree minus Arabidopsis" = "tree_minus_arabidopsis", "translation minus cell division" = "shift", "companion: mean of stress levels against control" = "companion", "companion: translation minus cell division" = "companion_shift")
+rm_ <- rt[analysis == "main"]; for (i in seq_len(nrow(rm_))) { r <- rm_[i]; add(paste(c(short[[r$test]], if (r$cluster != DF) paste0("cluster", KN[[r$cluster]]), gsub(" ", "_", r$group), if (!startsWith(r$test, "companion")) r$contrast), collapse = "_"),
+  sprintf("%.2f (95%% CI %.2f to %.2f), adjusted P %.2g: %s", r$estimate, r$lower, r$upper, r$P_adj, r$direction), paste0(RF, ": main")) }
+for (t in names(short)) add(paste0("comparisons_", short[[t]]), rm_[test == t, .N], paste0(RF, ": main, number of comparisons"))
+gs <- fread("results/cluster_responses/genes_and_samples.tsv"); for (k in names(KN)) add(sprintf("cluster%d_core_orthogroups", KN[[k]]), unique(gs[cluster == k, orthogroups]), "cluster_responses/genes_and_samples.tsv")
+for (g in unique(gs$genotype)) add(paste0("samples_per_timepoint_", g), unique(gs[genotype == g, samples_per_time_point]), "cluster_responses/genes_and_samples.tsv: control/6h/24h/3d/10d")
+cs <- rm_[startsWith(test, "companion")]; own <- cs[samples_shared == "none"]                   # series without samples of this study
+add("companion_series", cs[, uniqueN(group)], RF); add("companion_series_without_shared_samples", own[, uniqueN(group)], paste0(RF, ": samples_shared == none"))
+add("companion_series_shift_towards_translation", paste(own[cluster == DF & direction == "higher", group], collapse = "; "), paste0(RF, ": samples_shared == none, translation - cell_division higher"))
+for (k in names(KN)) for (w in c("rose", "fell", "maintained")) add(sprintf("companion_cluster%d_%s", KN[[k]], w), paste(own[cluster == k & direction == w, group], collapse = "; "), paste0(RF, ": samples_shared == none"))
+for (k in names(KN)) add(sprintf("companion_cluster%d_fell_shared_controls", KN[[k]]), paste(cs[cluster == k & direction == "fell" & samples_shared != "none", group], collapse = "; "), paste0(RF, ": samples_shared != none"))
+uv <- rt[analysis == "unequal variances"]; for (i in which(rm_$test == "against control" & rm_$P_adj < 0.05)) { r <- rm_[i]; u <- uv[cluster == r$cluster & group == r$group & contrast == r$contrast]
+  add(sprintf("unequal_variances_cluster%d_%s_%s", KN[[r$cluster]], r$group, r$contrast), if (is.na(u$P)) "not tested (fewer than three samples)" else sprintf("%.2f, adjusted P %.2g", u$estimate, u$P_adj), paste0(RF, ": unequal variances")) }
+rs <- fread("results/cluster_responses/random_gene_sets.tsv"); for (i in seq_len(nrow(rs))) { r <- rs[i]; if (rm_[test == "against control" & cluster == r$cluster & group == r$group & contrast == r$contrast, P_adj < 0.05])
+  add(sprintf("random_sets_cluster%d_%s_%s", KN[[r$cluster]], r$group, r$contrast), sprintf("change %.2f; random sets %.2f (%.2f to %.2f); share as far from their median %.3f", r$observed, r$random_median, r[["random_2.5"]], r[["random_97.5"]], r$share_as_far_from_median), "cluster_responses/random_gene_sets.tsv") }
+an <- rt[startsWith(analysis, "genes by annotation")]; for (v in unique(an$analysis)) { v_ <- gsub("[^a-z]+", "_", v)                 # how the main results look with genes chosen by annotation alone
+  for (k in names(KN)) add(sprintf("%s_cluster%d_changed", v_, KN[[k]]), paste(an[analysis == v & test == "against control" & cluster == k & P_adj < 0.05, sprintf("%s %s %+.2f", group, contrast, estimate)], collapse = "; "), paste0(RF, ": ", v))
+  add(paste0(v_, "_shift"), paste(an[analysis == v & cluster == DF & P_adj < 0.05, sprintf("%s %s %+.2f", group, contrast, estimate)], collapse = "; "), paste0(RF, ": ", v)) }
 # near-core and its orthogroups with an Arabidopsis TF among the Col-0 genes ComPlEx tested
 sz <- fread("results/orthogroup_sizes_all.tsv"); sr <- fread("results/orthogroup_size_rule.tsv")
 nc <- setdiff(sz[eligible == TRUE & all15 == TRUE, OrthoGroup], sr[has_complete_clique == TRUE, OrthoGroup])
@@ -74,23 +90,13 @@ add("cbf_panel_min_q", signif(min(ce$q), 3), "cold_motif_enrichment.tsv: all 30 
 add("cbf_panel_enriched_tests", ce[call == "enriched", .N], "cold_motif_enrichment.tsv")
 cb <- fread("results/cbf_check/cbf_genes_status.tsv")
 add("cbf1_3_orthogroup_status", paste(unique(paste(cb$OrthoGroup, cb$core_status)), collapse = "; "), "cbf_genes_status.tsv")
-# A1, A2 and the aspen 3 d DEG count
+# duplication and response direction, and the aspen DEG counts
 a1 <- fread("results/a1_rewiring_duplication.tsv")
 add("a1_paralogue_opposed", sprintf("%d/%d", a1$paralogue_opposed, a1$paralogue_total), "a1_rewiring_duplication.tsv")
 add("a1_orthologue_opposed", sprintf("%d/%d", a1$orthologue_opposed, a1$orthologue_total), "a1_rewiring_duplication.tsv")
 add("a1_fisher", sprintf("OR %.2f (95%% CI %.2f-%.2f), P %.2g", a1$fisher_or, a1$fisher_ci_low, a1$fisher_ci_high, a1$fisher_p), "a1_rewiring_duplication.tsv")
 add("a1_adjusted", sprintf("coefficient %.2f, P %.2g", a1$adjusted_coef, a1$adjusted_p), "a1_rewiring_duplication.tsv")
 add(sprintf("a1_cluster%d_opposed", a1$cell_division_cluster), sprintf("%d/%d", a1$cell_division_opposed, a1$cell_division_with_direction), "a1_rewiring_duplication.tsv"); add("a1_verdict", a1$verdict, "a1_rewiring_duplication.tsv")
-a2 <- fread("results/a2_series_tests.tsv")
-for (i in seq_len(nrow(a2))) add(sprintf("a2_%s_%s_%s", a2$sp[i], a2$tissue[i], a2$trt[i]),
-  sprintf("cluster %d median %.2f, cluster %d median %.2f; T1 q %.2g, T2 q %.2g; pattern %s", KR[["cd"]], a2[[sprintf("c%d_median", KR[["cd"]])]][i],
-          KR[["tr"]], a2[[sprintf("c%d_median", KR[["tr"]])]][i], a2$T1_q[i], a2$T2_q[i], a2$pattern[i]), "a2_series_tests.tsv")
-add("a2_series_with_pattern", sprintf("%d of %d", sum(a2$pattern), nrow(a2)), "a2_series_tests.tsv")
-KEP <- cluster_of("epidermal_root_hair")                                         # the same tests for the epidermal cluster
-add(sprintf("a2_cluster%d_series_with_pattern", KEP), sprintf("%d of %d", sum(a2[[sprintf("pattern_c%d", KEP)]]), nrow(a2)), "a2_series_tests.tsv")
-for (i in seq_len(nrow(a2))) add(sprintf("a2_cluster%d_%s_%s_%s", KEP, a2$sp[i], a2$tissue[i], a2$trt[i]),
-  sprintf("median %.2f; T1 q %.2g, T2 q %.2g; pattern %s", a2[[sprintf("c%d_median", KEP)]][i], a2[[sprintf("T1c%d_q", KEP)]][i],
-          a2[[sprintf("T2c%d_q", KEP)]][i], a2[[sprintf("pattern_c%d", KEP)]][i]), "a2_series_tests.tsv")
 ad <- fread("results/aspen_timepoint_degs.tsv")
 for (i in seq_len(nrow(ad))) add(paste0("aspen_degs_", ad$timepoint[i]), ad$study_degs[i],
   "aspen_timepoint_degs.tsv: the study's DEG call (lfcThreshold 0, padj <= 0.05, |log2FC| >= 1); DE results and lfc0 list agree")
